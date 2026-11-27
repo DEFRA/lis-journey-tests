@@ -1,7 +1,8 @@
+@ui @frontoffice @dev @cattledeath @cattledeathnegative
 Feature: Cattle - Report a Cattle Death - Validation
 
-    Background: Sign in to the prototype and start Report a cattle death
-        Given I log into the herokuapp mvp
+    Background: Sign in to the MVP and start Register a cattle birth
+        Given I am authenticated as a front office user with a single CPH holding
         When I select Report a cattle death
 
     Scenario: Is the animal registered on your holding - Error shown when no option is selected
