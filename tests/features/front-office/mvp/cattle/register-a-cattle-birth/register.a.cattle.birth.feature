@@ -462,7 +462,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I cancel the cattle birth registration
         And I select "Yes" on the cancellation confirmation page
         Then I am returned to Register new cattle births page
-        And I should see the message "You have not added any animals to this registration."
+        And I should see the message "No calves have been added."
         And the Add more animals question has the options Yes and No
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785

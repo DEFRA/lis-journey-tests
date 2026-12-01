@@ -42,7 +42,7 @@ Then(
     const expectedDetails = Object.fromEntries(
       dataTable
         .rows()
-        .map(([field, value]) => [field, resolveDisplayDate(value, '2-digit')])
+        .map(([field, value]) => [field, resolveDisplayDate(value)])
     )
     await lisFrontOfficeCheckAnimalDetailsPage.verifySummaryDetails(
       expectedDetails
@@ -158,5 +158,12 @@ Then(
     }
 
     await expect(sexRadio).toBeChecked()
+  }
+)
+
+When(
+  'I select {string} as the sex of the animal',
+  async ({ lisFrontOfficeAnimalDetailsPage }, sexOfAnimal: string) => {
+    await lisFrontOfficeAnimalDetailsPage.selectSexOfCalf(sexOfAnimal)
   }
 )

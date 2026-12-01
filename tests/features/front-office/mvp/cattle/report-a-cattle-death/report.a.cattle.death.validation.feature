@@ -51,8 +51,8 @@ Feature: Cattle - Report a Cattle Death - Validation
         When I enter 255 characters into the "Animal ear tag number" field
         When I enter 255 characters into the "Date of death" field
         And I continue from the "Animal details" page
-        Then the "Animal ear tag number" field shows the error "Maximum 64 characters"
-        Then the "Date of death" field shows the error "Maximum 64 characters"
+        Then the "Animal ear tag number" field shows the error "Animal ear tag number must be 15 characters or fewer"
+        Then the "Date of death" field shows the error "Date of death must be a real date, for example 01/05/2026"
 
     Scenario: Unregistered Animal details - Errors shown when all fields are empty
         When I select "No" to is the animal registered
@@ -115,10 +115,16 @@ Feature: Cattle - Report a Cattle Death - Validation
     Scenario: Unregistered Animal details page - Max length validation
         When I select "No" to is the animal registered
         When I enter 255 characters into the "Animal ear tag number" field
+        When I enter 255 characters into the "Date of birth" field
         When I enter 255 characters into the "Date of death" field
-        And I continue from the "Animal details" page
-        Then the "Animal ear tag number" field shows the error "Maximum 64 characters"
-        Then the "Date of death" field shows the error "Maximum 64 characters"
+        When I select "male" as the sex of the animal
+        When I enter 255 characters into the "Breed" field
+        And I select Continue from the "Animal details" page
+        Then I should see the errors:
+            | Animal ear tag number must be 15 characters or fewer      |
+            | Date of birth must be a real date, for example 01/05/2026 |
+            | Date of death must be a real date, for example 01/05/2026 |
+            | Breed must be 50 characters or fewer                      |
 
     Scenario: Report cattle deaths - Error shown when add more deaths is not answered
         When I select "Yes" to is the animal registered
