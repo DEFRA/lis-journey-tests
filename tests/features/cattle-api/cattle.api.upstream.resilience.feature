@@ -56,12 +56,11 @@ Feature: Cattle API - CADS and KRDS resilience
             | KRDS user lookup            |
             | KRDS create or refresh user |
 
-    # LREG-1017: the consecutive-failure threshold (5) never opens a circuit; only the failure ratio does.
-    # Run on its own once the fix is deployed: in the run steps also add
-    # CadsApi__CircuitBreakerMinimumThroughput: "1000" and KrdsApi__CircuitBreakerMinimumThroughput: "1000",
-    # so the failure ratio can't open the circuit first, then remove @fixme and run with --grep "@LREG-1017".
+    # The consecutive-failure threshold (5) on its own (fixed in LREG-1017). Run these on their own: in the run steps
+    # also add CadsApi__CircuitBreakerMinimumThroughput: "1000" and KrdsApi__CircuitBreakerMinimumThroughput: "1000",
+    # so the failure ratio can't open the circuit first, and run with --grep "@LREG-1017".
     # Take the two settings out again before running the rest, which need the failure ratio
-    @fixme @LREG-1017
+    @LREG-1017
     Scenario Outline: <operation> - 5 failures in a row open the circuit
         Given the upstream for "<operation>" is "dropping connections"
         When I call "<operation>" until its circuit opens
