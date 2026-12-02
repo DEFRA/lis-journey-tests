@@ -15,6 +15,7 @@ Feature: Cattle - Report a Cattle Death - Validation
         Then I should see the errors:
             | Enter all or part of the animal ear tag number you are reporting |
             | Enter the date the animal died                                   |
+        And the error summary has focus
 
     Scenario Outline: Registered Animal details - <field> - <case> - no results found
         When I select "Yes" to is the animal registered
@@ -46,6 +47,15 @@ Feature: Cattle - Report a Cattle Death - Validation
         Then I should see the error "This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS"
         And the "Animal ear tag number" field shows the error "This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS"
 
+    # There is no animal already recorded as dead in the MVP test data, so remove @fixme when there is.
+    # UK000000000000 is a placeholder: replace it with that animal's ear tag
+    @fixme
+    Scenario: Registered Animal details - Animal ear tag number - animal already recorded as dead
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK000000000000" and date of death "01/01/2026"
+        Then I should see the error "A death has already been reported for this animal"
+        And the "Animal ear tag number" field shows the error "A death has already been reported for this animal"
+
     Scenario: Registered Animal details page - Max length validation
         When I select "Yes" to is the animal registered
         When I enter 255 characters into the "Animal ear tag number" field
@@ -63,6 +73,7 @@ Feature: Cattle - Report a Cattle Death - Validation
             | Enter the date the animal died                                                                               |
             | Select if the animal is male or female                                                                       |
             | Enter the animal breed or breed code into the text box and select the correct one from the suggested options |
+        And the error summary has focus
 
     Scenario Outline: Unregistered Animal details - <field> - <case> - no results found
         When I select "No" to is the animal registered
@@ -126,6 +137,20 @@ Feature: Cattle - Report a Cattle Death - Validation
             | Date of death must be a real date, for example 01/05/2026 |
             | Breed must be 50 characters or fewer                      |
 
+    # Needs a dev way to make the death report service return a 5xx, so remove @fixme when there is one
+    # and fill in the "the cattle death report service is failing" step.
+    # The AC says the draft is kept so the keeper can retry: add a check for that once
+    # we know which page the error is shown on
+    @fixme
+    Scenario: Now send your cattle death report - Error shown when the death report service fails
+        Given the cattle death report service is failing
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        And I continue from the "Check animal details" page
+        And I submit "No" for add more animals for deaths
+        And I send my cattle death report
+        Then I should see the message "Sorry, there is a problem with this service. Try again later."
+
     Scenario: Report cattle deaths - Error shown when add more deaths is not answered
         When I select "Yes" to is the animal registered
         When I submit tag "UK200000000001" and date of death "01/01/2026"
@@ -133,13 +158,15 @@ Feature: Cattle - Report a Cattle Death - Validation
         And I continue from the "Report cattle deaths" page
         Then I should see the errors:
             | Select yes to report more deaths, or no to continue |
+        And the error summary has focus
 
-    Scenario: Report cattle deaths - Answering No to add more deaths shows the add at least one animal error
-        When I select "Yes" to is the animal registered
-        When I submit tag "UK200000000001" and date of death "01/01/2026"
-        And I continue from the "Check animal details" page
-        And I continue from the "Report cattle deaths" page
-        Then I should see the summary error "Select yes to report more deaths, or no to continue"
+    # There's no known way to reach an empty Report cattle deaths page (waiting on the BA),
+    # so remove @fixme and fill in the "I am on an empty Report cattle deaths page" step when there is
+    @fixme
+    Scenario: Report cattle deaths - Answering No with no deaths recorded shows the add at least one animal error
+        Given I am on an empty Report cattle deaths page
+        When I submit "No" for add more animals for deaths
+        Then I should see the error "Add at least one animal report before continuing"
 
     # Ear tag formats from the BA. The validation is in the next release, so remove @fixme then.
     # The ear tags are the BA's examples: replace them with the test data given with the release.
@@ -172,3 +199,30 @@ Feature: Cattle - Report a Cattle Death - Validation
             | EU import   | FR123456789012  |
             | EU import   | DE123456789012  |
             | Pre-2000 UK | UK AB1234 00123 |
+
+    # Ear tag lookups are mandatory: typing part of an ear tag without picking a suggestion is rejected.
+    # The error wording isn't confirmed yet. Registered assumes the not on your holding error, and
+    # unregistered assumes the same error as the birth calf lookup: update them from the page if they fail
+    Scenario: Registered Animal details - Animal ear tag number - typed but no suggestion picked - error
+        When I select "Yes" to is the animal registered
+        And I search for "001" in the "Animal ear tag number" field
+        And I continue from the "Animal details" page
+        Then the "Animal ear tag number" field shows the error "This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS"
+
+    Scenario: Unregistered Animal details - Animal ear tag number - typed but no suggestion picked - error
+        When I select "No" to is the animal registered
+        And I search for "001" in the "Animal ear tag number" field
+        And I continue from the "Animal details" page
+        Then I should see the errors:
+            | Enter the animal ear tag number you are reporting                                                            |
+            | Enter the date the animal was born                                                                           |
+            | Enter the date the animal died                                                                               |
+            | Select if the animal is male or female                                                                       |
+            | Enter the animal breed or breed code into the text box and select the correct one from the suggested options |
+
+    # A typed breed is matched on submit. One that matches no breed gets this error
+    Scenario: Unregistered Animal details - Breed - typed breed that doesn't match any breed - error
+        When I select "No" to is the animal registered
+        And I search for "Test (TEST)" in the "Breed" field
+        And I continue from the "Animal details" page
+        Then the "Breed" field shows the error "Enter the animal breed or breed code into the text box and select the correct one from the suggested options"

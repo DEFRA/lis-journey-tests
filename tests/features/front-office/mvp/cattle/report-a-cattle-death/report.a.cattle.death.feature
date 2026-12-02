@@ -116,6 +116,32 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
     # Sending the report is not on the MVP until next sprint: uncomment these two steps then
     # Then I verify that "1 cattle death reported"
 
+    Scenario Outline: Registered animal - change the <row> from the summary page - the <field> field has focus
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        And I change the "<row>" of the animal
+        Then the "<field>" field has focus
+
+        Examples:
+            | row                   | field                 |
+            | Animal ear tag number | Animal ear tag number |
+            | Date of death         | Date of death         |
+
+    # Sex assumes the GOV.UK pattern of focusing the first radio: check against the page if it fails
+    Scenario Outline: Unregistered animal - change the <row> from the summary page - the <field> field has focus
+        When I select "No" to is the animal registered
+        And I submit valid animal details with "UK324537100002", "11/2/2025","01/1/2026", "Female", and "Limousin (LIM)"
+        And I change the "<row>" of the animal
+        Then the "<field>" field has focus
+
+        Examples:
+            | row                   | field                 |
+            | Animal ear tag number | Animal ear tag number |
+            | Date of birth         | Date of birth         |
+            | Date of death         | Date of death         |
+            | Sex                   | Male                  |
+            | Breed                 | Breed                 |
+
     Scenario: Report a cattle death for an unregistered animal then change the Registration status from the summary page
         When I select "No" to is the animal registered
         And I submit valid animal details with "UK324537100002", "11/2/2025","01/1/2026", "Female", and "Limousin (LIM)"
@@ -445,6 +471,66 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
             | Sex                          | Female           |
             | Breed                        | Limousin (LIM)   |
 
+    Scenario Outline: Go back from the <registered> Animal details page and verify the registration answer remains
+        When I select "<answer>" to is the animal registered
+        And I select Back from the Animal details page
+        Then the animal registered answer "<answer>" is still selected
+
+        Examples:
+            | registered   | answer |
+            | Registered   | Yes    |
+            | Unregistered | No     |
+
+    Scenario: Now send your cattle death report - the declaration is shown
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        And I continue from the "Check animal details" page
+        And I submit "No" for add more animals for deaths
+        Then I should see the heading "Now send your cattle death report"
+        And I should see the message "By sending this cattle death report you are confirming that, to the best of your knowledge, the details you are providing are correct."
+
+    # There's no known way to reach an empty Report cattle deaths page (waiting on the BA),
+    # so remove @fixme and fill in the "I am on an empty Report cattle deaths page" step when there is
+    @fixme
+    Scenario: Report cattle deaths - the empty page shows no deaths recorded
+        Given I am on an empty Report cattle deaths page
+        Then I should see the message "No deaths have been recorded."
+        And the Report cattle deaths page shows the add more animals options
+
+    # Assumes Back goes to Check animal details for the last animal added (waiting on the BA)
+    Scenario: Go back from the Report cattle deaths page and verify the entered details remain
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        And I continue from the "Check animal details" page
+        And I select Back from the Report cattle deaths page
+        Then I verify the Check animal details summary page has:
+            | Field                        | Expected value   |
+            | Animal registered on holding | Yes              |
+            | Animal ear tag number        | UK 200000 000001 |
+            | Date of death                | 1 January 2026   |
+
+    # Duplicate submission protection isn't on the MVP yet, so remove @fixme when it is.
+    # The button may only be disabled briefly before the next page loads, so this may need adjusting.
+    # Checking that duplicates aren't sent to LIS is a backend check, so it isn't covered here
+    @fixme
+    Scenario: Now send your cattle death report - Accept and send is disabled once clicked
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        And I continue from the "Check animal details" page
+        And I submit "No" for add more animals for deaths
+        And I send my cattle death report
+        Then the Accept and send button is disabled
+
+    # The AC says Back goes to Check animal details, but Report cattle deaths is the page before
+    # this one. Waiting on the BA: change the expected page here if the AC is right
+    Scenario: Go back from the Now send your cattle death report page and verify the death is still ready to send
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        And I continue from the "Check animal details" page
+        And I submit "No" for add more animals for deaths
+        And I select Back from the Now send your cattle death report page
+        Then I verify death tag number "UK 200000 000001" is "Ready to send"
+
     Scenario: Report a cattle death for a registered animal with todays date as date of death
         When I select "Yes" to is the animal registered
         When I submit tag "UK200000000001" and date of death "today"
@@ -501,3 +587,51 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
             | case            | searchTerm | suggestion     |
             | breed code      | LIM        | Limousin (LIM) |
             | first 3 letters | Lim        | Limousin (LIM) |
+
+    # An animal already in the death report is removed from the lookup, so its death can't be reported twice
+    Scenario: Registered Animal details - Add another animal - an animal already added is not suggested
+        When I select "Yes" to is the animal registered
+        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        And I continue from the "Check animal details" page
+        And I submit "Yes" for add more animals for deaths
+        And I select "Yes" to is the animal registered
+        When I search for "2000000000" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field does not suggest "UK200000000001"
+
+    Scenario: Unregistered Animal details - Add another animal - an ear tag already added is not suggested
+        When I select "No" to is the animal registered
+        And I submit valid animal details with "UK324537100001", "11/2/2025","01/1/2026", "Male", and "Limousin (LIM)"
+        And I continue from the "Check animal details" page
+        And I submit "Yes" for add more animals for deaths
+        And I select "No" to is the animal registered
+        When I search for "3245371" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field does not suggest "UK324537100001"
+
+    # A breed typed without picking a suggestion is matched when the form is submitted.
+    # The other fields are left empty so the page stays on Animal details, where the breed can be checked.
+    # Assumes the matched breed is shown in the field, as it is for births: update this if it isn't
+    Scenario Outline: Unregistered Animal details - Breed - typed '<typed>' but no suggestion picked - <breed> is selected
+        When I select "No" to is the animal registered
+        And I search for "<typed>" in the "Breed" field
+        And I continue from the "Animal details" page
+        Then the "Breed" field has the value "<breed>"
+
+        Examples:
+            | typed    | breed          |
+            | Limousin | Limousin (LIM) |
+            | lim      | Limousin (LIM) |
+
+    Scenario: Report cattle deaths - Selecting an unregistered animal's ear tag opens its details
+        When I select "No" to is the animal registered
+        And I submit valid animal details with "UK324537100001", "11/2/2025","01/1/2026", "Male", and "Limousin (LIM)"
+        And I continue from the "Check animal details" page
+        And I verify death tag number "UK 324537 100001" is "Ready to send"
+        And I click on the "UK 324537 100001" ear tag link
+        Then I verify the Check animal details summary page has:
+            | Field                        | Expected value   |
+            | Animal registered on holding | No               |
+            | Animal ear tag number        | UK 324537 100001 |
+            | Date of birth                | 11 February 2025 |
+            | Date of death                | 1 January 2026   |
+            | Sex                          | Male             |
+            | Breed                        | Limousin (LIM)   |
