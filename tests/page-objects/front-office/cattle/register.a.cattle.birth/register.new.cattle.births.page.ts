@@ -43,7 +43,10 @@ export class LisFrontOfficeRegisterNewCattleBirthPage extends BasePage {
   // Also passes when the table isn't shown, e.g. after the last animal is cancelled
   async verifyTagNotListed(tagNumber: string) {
     await expect(
-      this.animalsTable.getByRole('link', { name: tagNumber, exact: true })
+      this.cattleBirthsTable.getByRole('link', {
+        name: tagNumber,
+        exact: true
+      })
     ).toHaveCount(0)
   }
 }

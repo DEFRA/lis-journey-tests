@@ -34,8 +34,8 @@ Feature: Cattle - Report a Cattle Death - Validation
 
         Examples:
             | case                      | earTag         | dod        | error                                                     |
-            | date of death in future   | UK200000000001 | 1/1/2099   | Date of death needs to be in the past                     |
-            | date of death is tomorrow | UK200000000001 | tomorrow   | Date of death needs to be in the past                     |
+            | date of death in future   | UK200000000001 | 1/1/2099   | The date of death cannot be in the future                 |
+            | date of death is tomorrow | UK200000000001 | tomorrow   | The date of death cannot be in the future                 |
             | US style date of death    | UK200000000001 | 12/20/2025 | Date of death must be a real date, for example 01/05/2026 |
             | Non leap year             | UK200000000001 | 29/02/2023 | Date of death must be a real date, for example 01/05/2026 |
             | invalid date of death     | UK200000000001 | ABCDEFG    | Date of death must be a real date, for example 01/05/2026 |
@@ -92,8 +92,8 @@ Feature: Cattle - Report a Cattle Death - Validation
 
         Examples:
             | case                      | earTag         | dob        | dod        | sex    | breed          | error                                                     |
-            | date of death in future   | UK324537100001 | 01/01/2025 | 1/1/2099   | Female | Limousin (LIM) | Date of death needs to be in the past                     |
-            | date of death is tomorrow | UK324537100001 | 01/01/2025 | tomorrow   | Female | Limousin (LIM) | Date of death needs to be in the past                     |
+            | date of death in future   | UK324537100001 | 01/01/2025 | 1/1/2099   | Female | Limousin (LIM) | The date of death cannot be in the future                 |
+            | date of death is tomorrow | UK324537100001 | 01/01/2025 | tomorrow   | Female | Limousin (LIM) | The date of death cannot be in the future                 |
             | US style date of death    | UK324537100001 | 01/01/2025 | 12/20/2025 | Female | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
             | Non leap year             | UK324537100001 | 01/01/2025 | 29/02/2026 | Female | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
             | Death before birth date   | UK324537100001 | 01/01/2025 | 22/02/2023 | Female | Limousin (LIM) | Date of death cannot be before the date of birth          |
