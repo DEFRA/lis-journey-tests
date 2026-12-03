@@ -40,7 +40,10 @@ Feature: Cattle - Report a Cattle Death - Validation
             | Non leap year             | UK200000000001 | 29/02/2023 | Date of death must be a real date, for example 01/05/2026 |
             | invalid date of death     | UK200000000001 | ABCDEFG    | Date of death must be a real date, for example 01/05/2026 |
 
-    # UK123456301551 is not registered to this holding in the MVP test data
+    # UK123456301551 is not registered to this holding in the MVP test data.
+    # On hold (@fixme): AC6 is struck out until the BA and PO agree how to signpost keepers for a
+    # dead animal whose tag isn't in LIS. Remove @fixme and update the error if AC6 comes back
+    @fixme
     Scenario: Registered Animal details - Animal ear tag number - animal not registered to your holding
         When I select "Yes" to is the animal registered
         When I submit tag "UK123456301551" and date of death "01/01/2026"
@@ -202,7 +205,9 @@ Feature: Cattle - Report a Cattle Death - Validation
 
     # Ear tag lookups are mandatory: typing part of an ear tag without picking a suggestion is rejected.
     # The error wording isn't confirmed yet. Registered assumes the not on your holding error, and
-    # unregistered assumes the same error as the birth calf lookup: update them from the page if they fail
+    # unregistered assumes the same error as the birth calf lookup: update them from the page if they fail.
+    # Registered is on hold (@fixme) with AC6, as it uses the AC6 error: remove @fixme when AC6 comes back
+    @fixme
     Scenario: Registered Animal details - Animal ear tag number - typed but no suggestion picked - error
         When I select "Yes" to is the animal registered
         And I search for "001" in the "Animal ear tag number" field

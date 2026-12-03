@@ -521,8 +521,7 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
         And I send my cattle death report
         Then the Accept and send button is disabled
 
-    # The AC says Back goes to Check animal details, but Report cattle deaths is the page before
-    # this one. Waiting on the BA: change the expected page here if the AC is right
+    # Back returns to Report cattle deaths, where the death entered is still listed as ready to send
     Scenario: Go back from the Now send your cattle death report page and verify the death is still ready to send
         When I select "Yes" to is the animal registered
         When I submit tag "UK200000000001" and date of death "01/01/2026"
