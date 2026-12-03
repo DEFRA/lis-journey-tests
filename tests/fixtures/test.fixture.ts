@@ -5,6 +5,7 @@ import { LisBackOfficeClient } from '../features/support/api/lis.back.office.cli
 import {
   CattleServiceClient,
   cattleApi,
+  cattleHomeBff,
   cattleRegisterBff
 } from '../features/support/api/cattle.api.client'
 import { LisFrontOfficeHomePage } from '../page-objects/front-office/home.page'
@@ -53,6 +54,7 @@ export const test = base.extend<{
   lisBackOfficeClient: LisBackOfficeClient
   cattleApiClient: CattleServiceClient
   cattleRegisterBffClient: CattleServiceClient
+  cattleHomeBffClient: CattleServiceClient
   lisFrontOfficeHomePage: LisFrontOfficeHomePage
   lisBackOfficeHomePage: LisBackOfficeHomePage
   lisBackOfficeIdentityPage: LisBackOfficeIdentityPage
@@ -142,6 +144,10 @@ export const test = base.extend<{
     const client = new CattleServiceClient($testInfo, cattleRegisterBff)
     await use(client)
     await client.deleteCreatedData()
+  },
+  // The home BFF tests only read data, so there is nothing to delete
+  cattleHomeBffClient: async ({ $testInfo }, use) => {
+    await use(new CattleServiceClient($testInfo, cattleHomeBff))
   },
 
   // eslint-disable-next-line no-empty-pattern
