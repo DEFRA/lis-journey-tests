@@ -71,11 +71,11 @@ Feature: Cattle - Report a Cattle Death - Validation
         When I select "No" to is the animal registered
         And I continue from the "Animal details" page
         Then I should see the errors:
-            | Enter the animal ear tag number you are reporting                                                            |
-            | Enter the date the animal was born                                                                           |
-            | Enter the date the animal died                                                                               |
-            | Select if the animal is male or female                                                                       |
-            | Enter the animal breed or breed code into the text box and select the correct one from the suggested options |
+            | Enter the animal ear tag number you are reporting                                        |
+            | Enter the date the animal was born                                                       |
+            | Enter the date the animal died                                                           |
+            | Select if the animal is male or female                                                   |
+            | Start entering the animal breed or breed code into the text box and select from the list |
         And the error summary has focus
 
     Scenario Outline: Unregistered Animal details - <field> - <case> - no results found
@@ -219,11 +219,11 @@ Feature: Cattle - Report a Cattle Death - Validation
         And I search for "001" in the "Animal ear tag number" field
         And I continue from the "Animal details" page
         Then I should see the errors:
-            | Enter the animal ear tag number you are reporting                                                            |
-            | Enter the date the animal was born                                                                           |
-            | Enter the date the animal died                                                                               |
-            | Select if the animal is male or female                                                                       |
-            | Enter the animal breed or breed code into the text box and select the correct one from the suggested options |
+            | Enter the animal ear tag number you are reporting                                        |
+            | Enter the date the animal was born                                                       |
+            | Enter the date the animal died                                                           |
+            | Select if the animal is male or female                                                   |
+            | Start entering the animal breed or breed code into the text box and select from the list |
 
     # A typed breed is matched on submit. One that matches no breed gets this error
     Scenario: Unregistered Animal details - Breed - typed breed that doesn't match any breed - error

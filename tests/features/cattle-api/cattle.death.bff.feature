@@ -9,7 +9,8 @@
 # Unlike @mode:serial, a failing scenario doesn't skip the ones after it, as none depends on another.
 # Each animal saved is deleted when its test ends. The draft itself stays (there is no endpoint
 # to delete it) and is continued by the next run.
-# The animals are saved as the death journey saves them: one data item per answer, dates as ISO dates.
+# The animals are saved as the death journey saves them: one data item per answer, dates as ISO dates
+# with the type DATEONLY (the BFF rejects DATE with a 400).
 # Not tested yet:
 # - Sending a report (POST /submission/{cph}/{id}): ask the dev what it sends and what it returns
 #   locally, as the BFF has no downstream service set up for it.
@@ -62,7 +63,7 @@ Feature: Cattle death BFF - Submissions and animals on a holding
               "data": [
                 { "key": "isRegistered", "value": "yes", "type": "STRING" },
                 { "key": "earTagNumber", "value": "UK324798100001", "type": "STRING" },
-                { "key": "dateOfDeath", "value": "2026-01-01", "type": "DATE" }
+                { "key": "dateOfDeath", "value": "2026-01-01", "type": "DATEONLY" }
               ]
             }
             """
@@ -85,8 +86,8 @@ Feature: Cattle death BFF - Submissions and animals on a holding
               "data": [
                 { "key": "isRegistered", "value": "no", "type": "STRING" },
                 { "key": "earTagNumber", "value": "UK324798100002", "type": "STRING" },
-                { "key": "dateOfBirth", "value": "2025-02-11", "type": "DATE" },
-                { "key": "dateOfDeath", "value": "2026-01-01", "type": "DATE" },
+                { "key": "dateOfBirth", "value": "2025-02-11", "type": "DATEONLY" },
+                { "key": "dateOfDeath", "value": "2026-01-01", "type": "DATEONLY" },
                 { "key": "sex", "value": "male", "type": "STRING" },
                 { "key": "breed", "value": "LIM", "type": "STRING" }
               ]
@@ -106,7 +107,7 @@ Feature: Cattle death BFF - Submissions and animals on a holding
             """
             {
               "status": "COMPLETE",
-              "data": [{ "key": "dateOfDeath", "value": "2026-01-01", "type": "DATE" }]
+              "data": [{ "key": "dateOfDeath", "value": "2026-01-01", "type": "DATEONLY" }]
             }
             """
         When I send a GET request to "/submission/03/202/0021/{submissionId}" on the cattle death BFF
@@ -121,7 +122,7 @@ Feature: Cattle death BFF - Submissions and animals on a holding
               "status": "COMPLETE",
               "data": [
                 { "key": "isRegistered", "value": "yes", "type": "STRING" },
-                { "key": "dateOfDeath", "value": "2026-01-01", "type": "DATE" }
+                { "key": "dateOfDeath", "value": "2026-01-01", "type": "DATEONLY" }
               ]
             }
             """
@@ -129,7 +130,7 @@ Feature: Cattle death BFF - Submissions and animals on a holding
             """
             {
               "status": "COMPLETE",
-              "data": [{ "key": "dateOfDeath", "value": "2026-01-02", "type": "DATE" }]
+              "data": [{ "key": "dateOfDeath", "value": "2026-01-02", "type": "DATEONLY" }]
             }
             """
         Then the cattle death BFF responds with status 200
@@ -144,7 +145,7 @@ Feature: Cattle death BFF - Submissions and animals on a holding
             """
             {
               "status": "COMPLETE",
-              "data": [{ "key": "dateOfDeath", "value": "2026-01-01", "type": "DATE" }]
+              "data": [{ "key": "dateOfDeath", "value": "2026-01-01", "type": "DATEONLY" }]
             }
             """
         When I send a DELETE request to "/submission/03/202/0021/{submissionId}/UK324798100005" on the cattle death BFF
@@ -157,7 +158,7 @@ Feature: Cattle death BFF - Submissions and animals on a holding
         When I send a POST request to "/submission/03/202/0021/{submissionId}/UK324798100006" on the cattle death BFF with:
             """
             {
-              "data": [{ "key": "dateOfDeath", "value": "2026-01-01", "type": "DATE" }]
+              "data": [{ "key": "dateOfDeath", "value": "2026-01-01", "type": "DATEONLY" }]
             }
             """
         Then the cattle death BFF responds with status 400

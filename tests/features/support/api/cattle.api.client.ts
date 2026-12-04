@@ -2,8 +2,9 @@ import { TestInfo } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
 // Calls the cattle back-end services directly: the Cattle API (lis-api-cattle), the
-// cattle register BFF (lis-be4fe-cattle-register) and the cattle death BFF
-// (lis-be4fe-cattle-death). All take the same two headers, each with its own API key.
+// cattle register BFF (lis-be4fe-cattle-register), the cattle death BFF
+// (lis-be4fe-cattle-death) and the cattle home BFF (lis-be4fe-cattle-home). All take the same
+// two headers, each with its own API key.
 // CDP only lets services and test suites running inside the platform reach them, so locally
 // and on GitHub the *_BASE_URL variables point at the lis-dev stack.
 // On CDP they are left unset and the address follows ENVIRONMENT (dev or test)
@@ -46,6 +47,15 @@ export const cattleDeathBff: CattleService = {
   ).replace(/\/$/, ''),
   apiKey: process.env.LIS_CATTLE_DEATH_BFF_API_KEY,
   apiKeyVariable: 'LIS_CATTLE_DEATH_BFF_API_KEY'
+}
+
+export const cattleHomeBff: CattleService = {
+  name: 'Cattle home BFF',
+  baseUrl: (
+    process.env.LIS_CATTLE_HOME_BFF_BASE_URL ?? cdpUrl('lis-be4fe-cattle-home')
+  ).replace(/\/$/, ''),
+  apiKey: process.env.LIS_CATTLE_HOME_BFF_API_KEY,
+  apiKeyVariable: 'LIS_CATTLE_HOME_BFF_API_KEY'
 }
 
 // True when the tests are calling the Cattle API on CDP rather than a local one
