@@ -1,5 +1,6 @@
-# No In progress data in mvp
-@fixme @dev
+# No In progress data in the MVP yet, so these are skipped (@nomvpdata, see skipped.tests.hooks.ts)
+# but still show in the runner. Remove @nomvpdata once the MVP has In progress data
+@nomvpdata @dev
 Feature: Cattle - In Progress - Positive scenarios
 
     Background: Sign in as a user with a single CPH holding and open In progress

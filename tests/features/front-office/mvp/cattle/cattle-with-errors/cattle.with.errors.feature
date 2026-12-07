@@ -1,5 +1,6 @@
-# No Cattle with errors data in mvp
-@fixme
+# No Cattle with errors data in the MVP yet, so these are skipped (@nomvpdata, see skipped.tests.hooks.ts)
+# but still show in the runner. Remove @nomvpdata once the MVP has Cattle with errors data
+@nomvpdata
 Feature: Cattle - Cattle with errors - Positive scenarios
 
     Background: Sign in to the prototype and open In progress

@@ -390,12 +390,14 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I select Go back on the cancellation confirmation page
         Then I am returned to Register cattle births page
 
+    # Draft registrations aren't on the MVP yet: remove @fixme when they are
     @fixme
     Scenario: Register a cattle birth - Continuing a draft registration shows the status of each calf
         And I select Continue on Draft registrations
         Then I verify birth tag number "UK 312545 670001" is in "Ready to send" status
         Then I verify birth tag number "UK 312545 670002" is in "Incomplete" status
 
+    # Opening a registration from the history isn't working on the MVP yet: remove @fixme when it is
     @fixme
     Scenario: Register a cattle birth - Opening a Pending validation registration from history shows its submission details and animals
         And I verify reference number "7KWM-3HTP" is "Pending validation"
@@ -414,6 +416,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | UK 123456 301552 | 5 Sep 2026    | 5 Sep 2026      | Male   | HER   |
             | UK 123456 301553 | 5 Sep 2026    | 5 Sep 2026      | Female | HER   |
 
+    # Opening a registration from the history isn't working on the MVP yet: remove @fixme when it is
     @fixme
     Scenario: Register a cattle birth - Opening an Approved registration from history shows its submission details and animal errors
         And I verify reference number "M6QA-2JVE" is "Approved"
@@ -765,7 +768,9 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sex                   | Female            |
             | Breed                 | Irish Moiled (IM) |
 
-    @LREG-781 @LREG-785
+    # Defect LREG-1066: Back goes to Cattle on this holding, not the holding overview.
+    # Remove @fixme when LREG-1066 is fixed
+    @LREG-781 @LREG-785 @LREG-1066
     @fixme
     # Nothing has been submitted, so there is no registration to go back to
     Scenario: Go back from Calf details before submitting it - returned to the holding overview
@@ -976,6 +981,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | EU import   | DE123456789012  |
             | Pre-2000 UK | UK AB1234 00123 |
 
+    # Same as above: waiting for the ear tag validation in the next release
     @fixme
     Scenario Outline: Genetic Dam Details - Animal ear tag number - <type> ear tag '<earTag>' is accepted
         And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
@@ -990,6 +996,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | EU import   | DE123456789012  |
             | Pre-2000 UK | UK AB1234 00123 |
 
+    # Same as above: waiting for the ear tag validation in the next release
     @fixme
     Scenario Outline: Surrogate Dam Details - <type> ear tags '<geneticDam>' and '<surrogateDam>' are accepted
         And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
