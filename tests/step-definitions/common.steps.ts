@@ -150,6 +150,53 @@ Then('I should see the message {string}', async ({ page }, message: string) => {
   await expect(page.getByText(message)).toBeVisible()
 })
 
+// The text in the browser tab
+Then('the page title is {string}', async ({ page }, title: string) => {
+  await expect(page).toHaveTitle(title)
+})
+
+// Checks where a link goes without leaving the page. Every link with that name is checked,
+// e.g. "GOV.UK" is both the header logo and a link in the page
+Then(
+  'the {string} link goes to {string}',
+  async ({ page }, linkText: string, href: string) => {
+    const links = page.getByRole('link', { name: linkText, exact: true })
+    await expect(links.first()).toBeVisible()
+    const all = await links.all()
+    await Promise.all(
+      all.map((link) => expect(link).toHaveAttribute('href', href))
+    )
+  }
+)
+
+Then(
+  'I should not see the {string} link',
+  async ({ page }, linkText: string) => {
+    await expect(
+      page.getByRole('link', { name: linkText, exact: true })
+    ).toHaveCount(0)
+  }
+)
+
+// For links styled as buttons (role="button"), e.g. "Sign out"
+Then(
+  'the {string} button goes to {string}',
+  async ({ page }, buttonText: string, href: string) => {
+    await expect(
+      page.getByRole('button', { name: buttonText, exact: true })
+    ).toHaveAttribute('href', href)
+  }
+)
+
+Then(
+  'I should not see the {string} button',
+  async ({ page }, buttonText: string) => {
+    await expect(
+      page.getByRole('button', { name: buttonText, exact: true })
+    ).toHaveCount(0)
+  }
+)
+
 // Works on any table of animals, e.g. In progress, Cattle with errors, Cattle on holding.
 // exact stops "UK 123456 30155" also matching "UK 123456 301550"
 When(

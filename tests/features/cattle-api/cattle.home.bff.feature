@@ -125,8 +125,19 @@ Feature: Cattle home BFF - Holdings, cattle and users
         Then the cattle home BFF responds with status 404
 
     # Users. 3a6f0e9b-... is Oakfield Farmer, the single CPH user from lis-dev's fake identity provider
+    # The BFF only stores a user once they sign in (POST /api/users), and a fresh lis-dev stack has none,
+    # so the scenarios that read Oakfield Farmer send their sign-in details first
 
     Scenario: Get a user's details
+        Given I send a POST request to "/api/users" on the cattle home BFF with:
+            """
+            {
+              "sub": "3a6f0e9b-fc47-4537-b904-8b98a88a67fe",
+              "email": "defralivestock+oakfield@gmail.com",
+              "given_name": "Oakfield",
+              "family_name": "Farmer"
+            }
+            """
         When I send a GET request to "/api/users/3a6f0e9b-fc47-4537-b904-8b98a88a67fe" on the cattle home BFF
         Then the cattle home BFF responds with status 200
         And the cattle home BFF response field "data.subject" is "3a6f0e9b-fc47-4537-b904-8b98a88a67fe"
@@ -135,6 +146,15 @@ Feature: Cattle home BFF - Holdings, cattle and users
 
     # The user is owner and keeper of the holding, so it's listed once for each role
     Scenario: Get the holdings a user can use
+        Given I send a POST request to "/api/users" on the cattle home BFF with:
+            """
+            {
+              "sub": "3a6f0e9b-fc47-4537-b904-8b98a88a67fe",
+              "email": "defralivestock+oakfield@gmail.com",
+              "given_name": "Oakfield",
+              "family_name": "Farmer"
+            }
+            """
         When I send a GET request to "/api/users/3a6f0e9b-fc47-4537-b904-8b98a88a67fe/cphs" on the cattle home BFF
         Then the cattle home BFF responds with status 200
         And the cattle home BFF response field "data.0.cph" is "22/001/0001"

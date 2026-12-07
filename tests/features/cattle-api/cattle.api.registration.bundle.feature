@@ -2,7 +2,8 @@
 # and returns 200 straight away. A worker stores the bundle, builds and stores one CTSWeb Birth request,
 # sends it and stores the receipt. Part two (LREG-926, polling CTS for the results) is a separate story.
 #
-# Skipped by default (@skip): rerun these when more of the registration flow is added. They don't need CTS,
+# Skipped unless RUN_MANUAL_TESTS=true (@manual, see skipped.tests.hooks.ts, so it still shows in the runner as skipped): rerun these when more of the registration
+# flow is added. They don't need CTS,
 # so they run against lis-dev's Cattle API as well as the second one described in cattle.api.cts.status.feature.
 #
 # Where the rest of LREG-925 is tested:
@@ -28,7 +29,7 @@
 # - An errored bundle's animals stay "submitted". Is that what the BFF should see?
 # - GET /v1/holdings/{cph}/bundles doesn't return the bundle's error code or text, so the BFF can't see why
 #   it failed (they're only in Postgres). Is that planned?
-@skip @api @cattleapi @registrationbundle @LREG-925 @timeout:60000
+@manual @api @cattleapi @registrationbundle @LREG-925 @timeout:60000
 Feature: Cattle API - Registration bundle submission
 
     # A rejected bundle must never reach the queue, so this also checks it's never stored
