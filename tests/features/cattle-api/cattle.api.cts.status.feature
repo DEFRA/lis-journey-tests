@@ -1,7 +1,7 @@
 # CTS status flow (LREG-925 / LREG-926): a bundle sent to POST /v1/registrations goes on the
 # lis_cattle_registration_bundle queue, is sent to CTS as a Birth request, and a poller records the outcome.
 #
-# A one-off check, skipped by default (@skip). The queue doesn't exist on CDP yet, and lis-dev's own Cattle API
+# A one-off check, skipped unless RUN_MANUAL_TESTS=true (@manual, see skipped.tests.hooks.ts, so it still shows in the runner as skipped). The queue doesn't exist on CDP yet, and lis-dev's own Cattle API
 # isn't set up for it, so it runs against a second Cattle API started from the API repo, beside lis-dev:
 # 1. In lis-dev/api/cattle/compose.override.yml (don't commit), under lis_cattle > environment:
 #    - change the three host.docker.internal:3000 addresses to :3010 (lis-dev's fake service; 3000 is fake-idp)
@@ -11,9 +11,9 @@
 #    CTS_WS_SERVICE_UNAVAILABLE_PROBABILITY: "0" (otherwise about 1 in 20 CTS calls fail with CTWS809),
 #    then run docker compose up -d lis-fake-service in lis-dev.
 # 3. In lis-dev/api/cattle run docker compose -f compose.override.yml up --build -d (the API is on port 3001).
-# 4. Set LIS_CATTLE_API_BASE_URL=http://localhost:3001 in .env.dev, remove @skip and run:
-#    $env:ENVIRONMENT="dev"; npx bddgen; npx playwright test --grep "@ctsstatus"
-# 5. Put @skip back, set LIS_CATTLE_API_BASE_URL back to http://localhost:8091, and in lis-dev/api/cattle run
+# 4. Set LIS_CATTLE_API_BASE_URL=http://localhost:3001 in .env.dev and run:
+#    $env:ENVIRONMENT="dev"; $env:RUN_MANUAL_TESTS="true"; npx bddgen; npx playwright test --grep "@ctsstatus"
+# 5. Run Remove-Item Env:RUN_MANUAL_TESTS, set LIS_CATTLE_API_BASE_URL back to http://localhost:8091, and in lis-dev/api/cattle run
 #    docker compose -f compose.override.yml down -v, which also deletes that API's database.
 # The second API has its own Postgres, so lis-dev's data (35 cattle on 22/001/0001) isn't touched.
 #
@@ -36,7 +36,7 @@
 #   animal in one response. Asked the dev whether it can split them.
 # - Bundles without a receipt are left alone, each bundle is polled by only one of several API instances, and
 #   polling the same response twice changes nothing. Can't be set up through the API. Left to the dev's tests.
-@skip @api @cattleapi @ctsstatus @LREG-925 @LREG-926 @timeout:120000
+@manual @api @cattleapi @ctsstatus @LREG-925 @LREG-926 @timeout:120000
 Feature: Cattle API - CTS status
 
     Scenario: A bundle where CTS accepts every animal is complete

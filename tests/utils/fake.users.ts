@@ -28,5 +28,11 @@ export const fakeUsers = {
     email: 'defralivestock+noholdings@gmail.com',
     name: 'Test Farmer',
     hint: 'User with no linked holdings'
+  },
+  // Not on the front office hub's allow-list, so signing in shows the access denied page
+  unapprovedCph: {
+    email: 'defralivestock+unapproved@gmail.com',
+    name: 'Unapproved Farmer',
+    hint: 'User not on the approved list'
   }
 }

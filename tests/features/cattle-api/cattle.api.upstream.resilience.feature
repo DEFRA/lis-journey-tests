@@ -1,7 +1,7 @@
 # CADS and KRDS resilience (LREG-509): each upstream operation has its own timeout and circuit breaker.
 # Once a circuit opens, calls fail fast with 503 and don't reach the upstream; after the break one call is let through.
 #
-# A one-off check, skipped by default (@skip). The fake service has no switch to make CADS or KRDS fail, so a
+# A one-off check, skipped unless RUN_MANUAL_TESTS=true (@manual, see skipped.tests.hooks.ts, so it still shows in the runner as skipped). The fake service has no switch to make CADS or KRDS fail, so a
 # second Cattle API is pointed at a fault proxy the tests start on port 3020
 # (tests/features/support/api/upstream.fault.proxy.ts), which passes calls on to lis-dev's fake service on 3010.
 # 1. In lis-dev/api/cattle/compose.override.yml (don't commit), under lis_cattle > environment:
@@ -15,12 +15,12 @@
 #      CadsApi__PageSize: "10" (so the 35 cattle on 22/001/0001 come back over 4 pages)
 #    The other circuit breaker settings stay at their defaults.
 # 2. In lis-dev/api/cattle run docker compose -f compose.override.yml up --build -d (the API is on port 3001).
-# 3. Set LIS_CATTLE_API_BASE_URL=http://localhost:3001 in .env.dev, remove @skip and run:
-#    $env:ENVIRONMENT="dev"; npx bddgen; npx playwright test --grep "@upstreamresilience" --workers=1 --retries=0
+# 3. Set LIS_CATTLE_API_BASE_URL=http://localhost:3001 in .env.dev and run:
+#    $env:ENVIRONMENT="dev"; $env:RUN_MANUAL_TESTS="true"; npx bddgen; npx playwright test --grep "@upstreamresilience" --workers=1 --retries=0
 #    One worker, because the proxy uses one port and every scenario shares the API's circuits; no retries,
 #    because a retry would start with the circuits the failed attempt left behind.
 #    If Windows Firewall asks about Node.js, allow it on private networks, or the API can't reach the proxy.
-# 4. Put @skip back, set LIS_CATTLE_API_BASE_URL back to http://localhost:8091, and in lis-dev/api/cattle run
+# 4. Run Remove-Item Env:RUN_MANUAL_TESTS, set LIS_CATTLE_API_BASE_URL back to http://localhost:8091, and in lis-dev/api/cattle run
 #    git checkout -- compose.override.yml and docker compose -f compose.override.yml down -v.
 #
 # The proxy fails one operation's calls in one of three ways: dropping connections (no response), returning 503,
@@ -35,7 +35,7 @@
 #   circuit changes carry the request's correlation ID, and no credentials or personal data are logged.
 # - Deployed settings on CDP, which may differ from the repository defaults and can't be faulted from the tests.
 # @mode:default so one failing scenario doesn't skip the rest (--workers=1 above keeps them in order)
-@skip @api @cattleapi @upstreamresilience @LREG-509 @mode:default @timeout:180000
+@manual @api @cattleapi @upstreamresilience @LREG-509 @mode:default @timeout:180000
 Feature: Cattle API - CADS and KRDS resilience
 
     Background: Every circuit starts closed
