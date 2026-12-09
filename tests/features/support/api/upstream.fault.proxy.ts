@@ -6,24 +6,30 @@ import {
   ServerResponse
 } from 'node:http'
 
-// Sits between a local Cattle API and lis-dev's fake service (which serves both CADS and KRDS), so a
-// scenario can make one upstream operation fail, stop answering or recover, and count the calls that
-// reach it. The Cattle API is pointed at it with CadsApi__BaseUrl and KrdsApi__BaseUrl
-// (see the run steps in cattle.api.upstream.resilience.feature).
+// Sits between a service and the service it calls, so a scenario can make one operation fail,
+// stop answering or recover, and count the calls that reach it. Two are used:
+// - upstreamFaultProxy: between a local Cattle API and lis-dev's fake service (which serves both
+//   CADS and KRDS). See the run steps in cattle.api.upstream.resilience.feature
+// - cattleApiFaultProxy: between lis-dev's cattle home BFF and the Cattle API.
+//   See the run steps in cattle.home.bff.upstream.resilience.feature
 
 export type UpstreamMode =
-  'healthy' | 'dropping connections' | 'returning 503' | 'not answering'
+  | 'healthy'
+  | 'dropping connections'
+  | 'returning 503'
+  | 'returning 504'
+  | 'not answering'
 
-const port = Number(process.env.UPSTREAM_FAULT_PROXY_PORT ?? 3020)
-const fakeService = new URL(
-  process.env.LIS_FAKE_SERVICE_URL ?? 'http://localhost:3010'
-)
-
-class UpstreamFaultProxy {
+export class UpstreamFaultProxy {
   private server?: Server
   private fault?: { mode: UpstreamMode; calls: RegExp }
   private stalled: ServerResponse[] = []
-  private readonly received: string[] = []
+  private readonly received: { call: string; requestId?: string }[] = []
+
+  constructor(
+    private readonly port: number,
+    private readonly target: URL
+  ) {}
 
   async start() {
     if (this.server) {
@@ -34,13 +40,13 @@ class UpstreamFaultProxy {
     server.unref()
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject)
-      server.listen(port, resolve)
+      server.listen(this.port, resolve)
     })
     this.server = server
   }
 
   // Calls are matched as "METHOD /path?query", e.g. "GET /cads/api/v1/bovine/animals/UK200000000001".
-  // Matching calls get the fault; every other call is passed through to the fake service
+  // Matching calls get the fault; every other call is passed through to the target
   setMode(mode: UpstreamMode, calls: RegExp) {
     this.releaseStalledCalls()
     this.fault = mode === 'healthy' ? undefined : { mode, calls }
@@ -52,12 +58,23 @@ class UpstreamFaultProxy {
 
   // How many calls matching the pattern have reached the proxy since it started
   callsTo(calls: RegExp) {
-    return this.received.filter((call) => calls.test(call)).length
+    return this.received.filter(({ call }) => calls.test(call)).length
+  }
+
+  // The x-cdp-request-id of each call matching the pattern, oldest first
+  requestIdsOf(calls: RegExp) {
+    return this.received
+      .filter(({ call }) => calls.test(call))
+      .map(({ requestId }) => requestId)
   }
 
   private handle(req: IncomingMessage, res: ServerResponse) {
     const call = `${req.method} ${req.url}`
-    this.received.push(call)
+    const requestId = req.headers['x-cdp-request-id']
+    this.received.push({
+      call,
+      requestId: Array.isArray(requestId) ? requestId[0] : requestId
+    })
 
     if (this.fault?.calls.test(call)) {
       if (this.fault.mode === 'not answering') {
@@ -65,18 +82,18 @@ class UpstreamFaultProxy {
       } else if (this.fault.mode === 'dropping connections') {
         res.socket?.destroy()
       } else {
-        res.writeHead(503).end()
+        res.writeHead(this.fault.mode === 'returning 504' ? 504 : 503).end()
       }
       return
     }
 
     const upstream = forwardRequest(
       {
-        hostname: fakeService.hostname,
-        port: fakeService.port,
+        hostname: this.target.hostname,
+        port: this.target.port,
         path: req.url,
         method: req.method,
-        headers: { ...req.headers, host: fakeService.host }
+        headers: { ...req.headers, host: this.target.host }
       },
       (upstreamRes) => {
         res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers)
@@ -87,7 +104,7 @@ class UpstreamFaultProxy {
     req.pipe(upstream)
   }
 
-  // Closes calls left waiting, so the Cattle API isn't left holding connections open
+  // Closes calls left waiting, so the calling service isn't left holding connections open
   private releaseStalledCalls() {
     for (const res of this.stalled) {
       res.socket?.destroy()
@@ -96,4 +113,13 @@ class UpstreamFaultProxy {
   }
 }
 
-export const upstreamFaultProxy = new UpstreamFaultProxy()
+export const upstreamFaultProxy = new UpstreamFaultProxy(
+  Number(process.env.UPSTREAM_FAULT_PROXY_PORT ?? 3020),
+  new URL(process.env.LIS_FAKE_SERVICE_URL ?? 'http://localhost:3010')
+)
+
+// Passes calls on to lis-dev's Cattle API, which runs on the host on port 8091
+export const cattleApiFaultProxy = new UpstreamFaultProxy(
+  Number(process.env.CATTLE_API_FAULT_PROXY_PORT ?? 3021),
+  new URL('http://localhost:8091')
+)
