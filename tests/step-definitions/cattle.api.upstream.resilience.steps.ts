@@ -5,6 +5,11 @@ import {
   upstreamFaultProxy,
   UpstreamMode
 } from '../features/support/api/upstream.fault.proxy'
+import {
+  callThroughProxy,
+  callUntilCircuitOpens,
+  UpstreamOperation
+} from '../features/support/api/upstream.calls'
 
 // Steps for cattle.api.upstream.resilience.feature. These two values must match the settings
 // given to the local Cattle API in the run steps at the top of that feature
@@ -17,16 +22,9 @@ const circuitBreakMs = 5_000
 // 4 pages), so it can take 15 or more failures. This can come down once LREG-1017 is fixed
 const maxCallsToOpenCircuit = 50
 
-type Operation = {
-  method: 'GET' | 'POST'
-  path: string
-  body?: string
-  // The call the Cattle API makes to lis-dev's fake service, as the proxy sees it
-  upstreamCall: RegExp
-}
-
-// Each operation has its own circuit and timeout in the Cattle API
-const operations: Record<string, Operation> = {
+// Each operation has its own circuit and timeout in the Cattle API.
+// upstreamCall is the call the Cattle API makes to lis-dev's fake service, as the proxy sees it
+const operations: Record<string, UpstreamOperation> = {
   'CADS animal details': {
     method: 'GET',
     path: '/v1/cattle/UK200000000001',
@@ -84,34 +82,7 @@ function operation(name: string) {
 }
 
 async function callOperation(client: CattleServiceClient, name: string) {
-  const { method, path, body, upstreamCall } = operation(name)
-  const callsBefore = upstreamFaultProxy.callsTo(upstreamCall)
-  const startedAt = Date.now()
-  await client.send(method, path, { body })
-  lastCall = {
-    elapsedMs: Date.now() - startedAt,
-    reachedUpstream: upstreamFaultProxy.callsTo(upstreamCall) > callsBefore
-  }
-}
-
-// Calls until a call is answered 503 without reaching the upstream, which shows the circuit is open.
-// Both are needed: on 26 Nov 2026 a call now and then never arrived at the proxy and timed out with a 500
-// instead. Returns how many failed calls came before the circuit opened
-async function callUntilCircuitOpens(
-  client: CattleServiceClient,
-  name: string,
-  calls = 1
-): Promise<number> {
-  await callOperation(client, name)
-  if (!lastCall.reachedUpstream && client.status === 503) {
-    return calls - 1
-  }
-  if (calls === maxCallsToOpenCircuit) {
-    throw new Error(
-      `${name}: the circuit was still closed after ${maxCallsToOpenCircuit} failed calls`
-    )
-  }
-  return callUntilCircuitOpens(client, name, calls + 1)
+  lastCall = await callThroughProxy(client, upstreamFaultProxy, operation(name))
 }
 
 function wait(ms: number) {
@@ -178,7 +149,14 @@ When(
 When(
   'I call {string} until its circuit opens',
   async ({ cattleApiClient, $testInfo }, name: string) => {
-    const failedCalls = await callUntilCircuitOpens(cattleApiClient, name)
+    const result = await callUntilCircuitOpens(
+      cattleApiClient,
+      upstreamFaultProxy,
+      operation(name),
+      maxCallsToOpenCircuit
+    )
+    lastCall = result.lastCall
+    const failedCalls = result.failedCalls
     lastFailedCallsToOpen = failedCalls
     $testInfo.annotations.push({
       type: 'circuit',
