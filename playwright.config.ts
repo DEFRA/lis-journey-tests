@@ -110,15 +110,24 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      grepInvert: /@cattlebirth/
+      grepInvert: /@cattlebirth|@cattlemovement/
     },
     // The register a cattle birth scenarios all share one draft on the same holding, which
     // a hook clears before each scenario (cattle.register.a.cattle.birth.hooks.ts).
-    // One worker runs them one at a time, while everything else still runs in parallel
+    // The report a cattle movement scenarios also share one draft on that holding, which
+    // the steps clear in the browser (see cattle.report.a.movement.steps.ts).
+    // One worker per journey runs its scenarios one at a time, while everything else
+    // still runs in parallel
     {
       name: 'chromium-cattle-birth',
       use: { ...devices['Desktop Chrome'] },
       grep: /@cattlebirth/,
+      workers: 1
+    },
+    {
+      name: 'chromium-cattle-movement',
+      use: { ...devices['Desktop Chrome'] },
+      grep: /@cattlemovement/,
       workers: 1
     }
 

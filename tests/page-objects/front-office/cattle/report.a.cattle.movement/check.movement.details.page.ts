@@ -13,24 +13,24 @@ export class LisFrontOfficeCheckMovementDetailsPage extends BasePage {
     })
   }
 
-  // Each animal is a summary card titled e.g. "Animal 1"
+  // Each animal is a summary card headed e.g. "Animal 1". The card has no role, so it's found by class
   animalCard(animal: string) {
     return this.page.locator('.govuk-summary-card').filter({
-      has: this.page
-        .locator('.govuk-summary-card__title')
-        .getByText(animal, { exact: true })
+      has: this.page.getByRole('heading', { name: animal, exact: true })
     })
   }
 
-  // The date row is "On movement date" or "Off movement date", so it's matched by its ending
+  // The date row is "On movement date" or "Off movement date", so it's matched by its ending.
+  // The key's text has spaces and line breaks around it, which a regex must allow for
   animalRow(animal: string, field: 'ear tag number' | 'movement date') {
+    const keyElement = this.page.locator('.govuk-summary-list__key')
     const key =
-      field === 'ear tag number' ? /^Ear tag number$/ : /movement date$/
+      field === 'ear tag number'
+        ? keyElement.getByText('Ear tag number', { exact: true })
+        : keyElement.getByText(/movement date\s*$/)
     return this.animalCard(animal)
       .locator('.govuk-summary-list__row')
-      .filter({
-        has: this.page.locator('.govuk-summary-list__key').getByText(key)
-      })
+      .filter({ has: key })
   }
 
   async verifyAnimalDetail(
@@ -43,14 +43,10 @@ export class LisFrontOfficeCheckMovementDetailsPage extends BasePage {
     ).toHaveText(expectedValue)
   }
 
-  // An animal, e.g. "Animal 1", is changed from its ear tag row
+  // Each Change link names what it changes, e.g. "Change movement type" or "Change animal 1"
   async clickChangeLink(sectionName: string) {
-    const sectionRow = /^Animal \d+$/.test(sectionName)
-      ? this.animalRow(sectionName, 'ear tag number')
-      : this.page.locator('.govuk-summary-list__row').filter({
-          has: this.page.locator('dt').getByText(sectionName, { exact: true })
-        })
-
-    await sectionRow.getByRole('link', { name: /^Change/ }).click()
+    await this.page
+      .getByRole('link', { name: new RegExp(`^Change ${sectionName}$`, 'i') })
+      .click()
   }
 }

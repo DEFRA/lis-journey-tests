@@ -2,6 +2,15 @@ import { expect, Locator, Page } from '@playwright/test'
 import { BasePage } from '../../../base.page'
 import { runInOrder } from '../../../../utils/run.in.order'
 
+// Off movements look up the holding's cattle, so the ear tag is a combobox.
+// On movements bring cattle in from elsewhere, so it's a plain textbox
+const earTagCombobox = (scope: Page | Locator) =>
+  scope.getByRole('combobox', { name: 'Ear tag number' })
+const earTagField = (scope: Page | Locator) =>
+  earTagCombobox(scope).or(
+    scope.getByRole('textbox', { name: 'Ear tag number' })
+  )
+
 export class LisFrontOfficeMovementDetailsPage extends BasePage {
   readonly heading: Locator
   readonly earTagInput: Locator
@@ -13,10 +22,9 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
   constructor(page: Page) {
     super(page)
     this.heading = page.getByRole('heading', { name: 'Movement details' })
-    this.earTagInput = page
-      .getByRole('textbox', { name: /Ear tag number/ })
-      .or(page.getByRole('combobox', { name: /Ear tag number/ }))
-    this.animalItems = page.locator('.moj-add-another__item')
+    this.earTagInput = earTagField(page)
+    // Each animal is a fieldset with a legend, e.g. "Animal 1"
+    this.animalItems = page.getByRole('group', { name: /^Animal \d+/ })
     this.addAnotherAnimalButton = page.getByRole('button', {
       name: 'Add another animal'
     })
@@ -44,36 +52,28 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
       if (lookupHasNoResults) return
 
       const animalItem = this.animalItems.nth(index)
-      const earTagCombobox = animalItem.getByRole('combobox', {
-        name: /Ear tag number/
-      })
-      let earTagInput: Locator
+      const earTagInput = earTagField(animalItem)
+      const isLookup = (await earTagCombobox(animalItem).count()) > 0
 
       // An empty ear tag leaves the field blank, e.g. to test the missing ear tag error
-      if (animal.earTag) {
-        if (await earTagCombobox.count()) {
-          earTagInput = earTagCombobox
-          await this.searchAutocomplete(earTagCombobox, animal.earTag)
-          const suggestion = this.page.getByRole('option', {
-            name: animal.earTag,
-            exact: true
-          })
-          const noResults = animalItem
-            .getByRole('option')
-            .filter({ hasText: 'No results found' })
-          await expect(suggestion.or(noResults)).toBeVisible()
-          if (await noResults.isVisible()) {
-            lookupHasNoResults = true
-            return
-          }
-          await suggestion.click()
-        } else {
-          earTagInput = animalItem.getByRole('textbox', {
-            name: /Ear tag number/
-          })
-          await earTagInput.fill(animal.earTag)
+      if (animal.earTag && isLookup) {
+        await this.searchAutocomplete(earTagInput, animal.earTag)
+        const suggestion = this.page.getByRole('option', {
+          name: animal.earTag,
+          exact: true
+        })
+        const noResults = animalItem
+          .getByRole('option')
+          .filter({ hasText: 'No results found' })
+        await expect(suggestion.or(noResults)).toBeVisible()
+        if (await noResults.isVisible()) {
+          lookupHasNoResults = true
+          return
         }
-
+        await suggestion.click()
+        await expect(earTagInput).toHaveValue(animal.earTag)
+      } else if (animal.earTag) {
+        await earTagInput.fill(animal.earTag)
         await expect(earTagInput).toHaveValue(animal.earTag)
       }
 
@@ -89,6 +89,26 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
     await this.continueButton.click()
   }
 
+  // Temporary hack: the page keeps the animals from an earlier scenario, so remove all but
+  // the first row and clear it. Remove when the cattle move BFF exists and a hook can clear
+  // the draft through it, as for births
+  async clearMovementDetails() {
+    const rowCount = await this.animalItems.count()
+    // Each removal re-renders the page, which must finish before the next click
+    await runInOrder(
+      Array.from({ length: Math.max(rowCount - 1, 0) }),
+      async (_, index) => {
+        await this.animalItems
+          .last()
+          .getByRole('button', { name: /^Remove/ })
+          .click()
+        await expect(this.animalItems).toHaveCount(rowCount - index - 1)
+      }
+    )
+    await this.earTagInput.first().clear()
+    await this.dateInput.first().clear()
+  }
+
   async removeAnimals(animals: string[]) {
     if (animals.length === 0) {
       throw new Error('At least one animal identifier must be provided')
@@ -100,16 +120,13 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
 
     // Removes one at a time, as each removal renumbers the rows
     await runInOrder(animals, async (identifier) => {
-      const animalItems = this.page.locator('.moj-add-another__item')
       const animalNumber = new RegExp(/^animal\s+(\d+)$/i).exec(identifier)?.[1]
-      const items = await animalItems.all()
+      const items = await this.animalItems.all()
 
       // Only reads the rows, so all rows are checked at once
       const matches = await Promise.all(
         items.map(async (animalItem) => {
-          const earTag = await animalItem
-            .locator('input[name^="movement-ear-tags"]')
-            .inputValue()
+          const earTag = await earTagField(animalItem).inputValue()
           const legend = (await animalItem.locator('legend').innerText()).trim()
           const matchesAnimalNumber =
             animalNumber !== undefined &&
@@ -126,7 +143,7 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
         throw new Error(`No animal found matching "${identifier}"`)
       }
       await matchingItem.getByRole('button', { name: /^Remove/ }).click()
-      await expect(animalItems).toHaveCount(items.length - 1)
+      await expect(this.animalItems).toHaveCount(items.length - 1)
     })
   }
 }

@@ -1,7 +1,8 @@
+@ui @frontoffice @dev @cattlemovement @cattlemovementpositive
 Feature: Cattle - Report a Cattle Movement - Movement date date picker
 
     Background: Sign in to the prototype and start Report a cattle movement
-        Given I log into the herokuapp mvp
+        Given I am authenticated as a front office user with a single CPH holding
         When I select Report a cattle movement
 
     Scenario Outline: Select todays date from the date picker - <movementType>

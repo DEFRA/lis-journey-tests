@@ -29,7 +29,7 @@ import { LisFrontOfficeRegisterCattleBirthPage } from '../page-objects/front-off
 import { LisFrontOfficeCancelDraftRegistrationPage } from '../page-objects/front-office/cattle/register.a.cattle.birth/cancel.draft.registration.page'
 import { LisFrontOfficeCancelThisRegistrationPage } from '../page-objects/front-office/cattle/register.a.cattle.birth/cancel.this.registration.page'
 import { LisFrontOfficeSubmissionDetailsPage } from '../page-objects/front-office/cattle/register.a.cattle.birth/submission.details.page'
-import { LisFrontOfficeMovementDetailsPage } from '../page-objects/front-office/cattle/report.a.cattle.movement/movement.details'
+import { LisFrontOfficeMovementDetailsPage } from '../page-objects/front-office/cattle/report.a.cattle.movement/movement.details.page'
 import { LisFrontOfficeCheckMovementDetailsPage } from '../page-objects/front-office/cattle/report.a.cattle.movement/check.movement.details.page'
 import { LisFrontOfficeOnOrOffMovementPage } from '../page-objects/front-office/cattle/report.a.cattle.movement/on.or.off.movement.page'
 import { LisFrontOfficeReportACattleMovementPage } from '../page-objects/front-office/cattle/report.a.cattle.movement/report.a.cattle.movement.page'
