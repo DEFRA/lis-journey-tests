@@ -62,6 +62,8 @@ export interface CattleServiceRequestOptions {
 export class CattleServiceClient {
   status = 0
   body = ''
+  // The x-cdp-request-id sent with the latest request, if one was sent
+  lastRequestId?: string
   // Values kept from earlier responses, e.g. a submission ID.
   // A {name} in a later path or body is replaced with the value saved as "name"
   readonly saved: Record<string, string> = {}
@@ -99,7 +101,10 @@ export class CattleServiceClient {
       headers['x-api-key'] = 'not-a-valid-api-key'
     }
     if (withRequestId) {
-      headers['x-cdp-request-id'] = `lis-journey-tests-${randomUUID()}`
+      this.lastRequestId = `lis-journey-tests-${randomUUID()}`
+      headers['x-cdp-request-id'] = this.lastRequestId
+    } else {
+      this.lastRequestId = undefined
     }
     if (requestBody) {
       headers['content-type'] = 'application/json'
