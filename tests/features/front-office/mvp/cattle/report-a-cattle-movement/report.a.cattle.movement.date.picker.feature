@@ -57,3 +57,56 @@ Feature: Cattle - Report a Cattle Movement - Movement date date picker
             | movementType |
             | On movement  |
             | Off movement |
+    Scenario Outline: Future dates cannot be selected in the date picker - <movementType>
+        When I select "<movementType>" and continue
+        And I open the "Movement date" date picker
+        Then "tomorrow" is unavailable in the "Movement date" date picker
+
+        Examples:
+            | movementType |
+            | On movement  |
+            | Off movement |
+
+    Scenario Outline: Opening the date picker with the <key> key moves focus into the calendar - <movementType>
+        When I select "<movementType>" and continue
+        And I tab to the "Movement date" date picker button
+        And I press "<key>"
+        Then "today" has focus in the "Movement date" date picker
+
+        Examples:
+            | movementType | key   |
+            | On movement  | Enter |
+            | On movement  | Space |
+            | Off movement | Enter |
+            | Off movement | Space |
+
+    Scenario Outline: Selecting a date using only the keyboard - <movementType> - <key>
+        When I select "<movementType>" and continue
+        And I tab to the "Movement date" date picker button
+        And I press "Enter"
+        And I press "<key>"
+        Then "<date>" has focus in the "Movement date" date picker
+        When I press "Enter"
+        Then the "Movement date" date picker is closed
+        And the "Movement date" field shows "<date>"
+
+        Examples:
+            | movementType | key       | date       |
+            | On movement  | ArrowLeft | yesterday  |
+            | On movement  | ArrowUp   | 7 days ago |
+            | Off movement | ArrowLeft | yesterday  |
+            | Off movement | ArrowUp   | 7 days ago |
+
+    Scenario Outline: Closing the date picker with the Escape key - <movementType>
+        When I select "<movementType>" and continue
+        And I tab to the "Movement date" date picker button
+        And I press "Enter"
+        And I press "Escape"
+        Then the "Movement date" date picker is closed
+        And the "Movement date" date picker button has focus
+        And the "Movement date" field shows ""
+
+        Examples:
+            | movementType |
+            | On movement  |
+            | Off movement |

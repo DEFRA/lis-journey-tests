@@ -294,3 +294,58 @@ Feature: Cattle - Report a Cattle Movement - Positive scenarios
             | UK400000000018 | 01/01/2025    |
             | UK400000000019 | 01/01/2025    |
             | UK400000000020 | 01/01/2025    |
+        When I verify the Check movement details page displays the following details
+            | Field                    | Expected value   |
+            | Movement type            | On movement      |
+            | Animal 1 ear tag number  | UK 400000 000001 |
+            | Animal 1 movement date   | 1 January 2025   |
+            | Animal 20 ear tag number | UK 400000 000020 |
+            | Animal 20 movement date  | 1 January 2025   |
+
+    Scenario Outline: Go back from Movement details - <movementType> - the movement type is still selected
+        When I select "<movementType>" and continue
+        And I select Back from the Movement details page
+        Then I am returned to the Select movement type page with "<movementType>" selected
+
+        Examples:
+            | movementType |
+            | On movement  |
+            | Off movement |
+
+    Scenario: Go back from Select movement type - returned to the holding overview
+        When I select Back from the Select movement type page
+        Then I am returned to the holding overview page
+
+    Scenario: Remove an animal on the Movement details page
+        When I select "Off movement" and continue
+        And I add another animal
+        Then the Movement details page shows 2 animals
+        When I remove "Animal 2"
+        Then the Movement details page shows 1 animal
+
+    # Assumes a single animal can't be removed, so it has no Remove button: update this if it can
+    Scenario: A single animal on the Movement details page has no Remove button
+        When I select "Off movement" and continue
+        Then the Movement details page shows 1 animal
+        And there is no Remove button for "Animal 1"
+
+    Scenario: Off movement - Add another animal - an animal already added is not suggested
+        When I select "Off movement" and continue
+        And I search for "UK200000000001" in the "Ear tag number" field
+        And I select "UK200000000001" from the "Ear tag number" field suggestions
+        And I add another animal
+        And I search for "UK2000000000" in the Ear tag number field for "Animal 2"
+        Then the Ear tag number field for "Animal 2" does not suggest "UK200000000001"
+
+    Scenario Outline: Off movement - Ear tag number - search ignores spaces and letter case - '<searchTerm>'
+        When I select "Off movement" and continue
+        When I search for "<searchTerm>" in the "Ear tag number" field
+        Then the "Ear tag number" field suggests "UK200000000001"
+        And every suggestion in the "Ear tag number" field contains "<searchTerm>"
+
+        Examples:
+            | searchTerm       |
+            | UK200000 000001  |
+            | UK 200000000001  |
+            | uk 200000 000001 |
+            | uk200000000001   |

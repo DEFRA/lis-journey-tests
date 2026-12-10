@@ -1,4 +1,4 @@
-import { expect } from 'playwright/test'
+import { expect, Page } from 'playwright/test'
 import { Then, When } from '../../fixtures/test.fixture'
 import { DataTable } from 'playwright-bdd'
 import { resolveDisplayDate, resolveInputDate } from '../../utils/dates'
@@ -155,5 +155,92 @@ When(
     } else {
       await lisFrontOfficeMovementDetailsPage.earTagInput.first().fill(value)
     }
+  }
+)
+
+When(
+  'I select Back from the Movement details page',
+  async ({ lisFrontOfficeMovementDetailsPage }) => {
+    await expect(lisFrontOfficeMovementDetailsPage.heading).toBeVisible()
+    await lisFrontOfficeMovementDetailsPage.backLink.click()
+  }
+)
+
+When(
+  'I select Back from the Select movement type page',
+  async ({ lisFrontOfficeOnOrOffMovementPage }) => {
+    await expect(lisFrontOfficeOnOrOffMovementPage.heading).toBeVisible()
+    await lisFrontOfficeOnOrOffMovementPage.backLink.click()
+  }
+)
+
+Then(
+  'I am returned to the Select movement type page with {string} selected',
+  async (
+    { lisFrontOfficeOnOrOffMovementPage },
+    movementType: 'On movement' | 'Off movement'
+  ) => {
+    await expect(lisFrontOfficeOnOrOffMovementPage.heading).toBeVisible()
+    const radio =
+      movementType === 'On movement'
+        ? lisFrontOfficeOnOrOffMovementPage.onMovementRadio
+        : lisFrontOfficeOnOrOffMovementPage.offMovementRadio
+    await expect(radio).toBeChecked()
+  }
+)
+
+When('I add another animal', async ({ lisFrontOfficeMovementDetailsPage }) => {
+  await expect(lisFrontOfficeMovementDetailsPage.heading).toBeVisible()
+  const count = await lisFrontOfficeMovementDetailsPage.animalItems.count()
+  await lisFrontOfficeMovementDetailsPage.addAnotherAnimalButton.click()
+  await expect(lisFrontOfficeMovementDetailsPage.animalItems).toHaveCount(
+    count + 1
+  )
+})
+
+Then(
+  'the Movement details page shows {int} animal(s)',
+  async ({ lisFrontOfficeMovementDetailsPage }, count: number) => {
+    await expect(lisFrontOfficeMovementDetailsPage.heading).toBeVisible()
+    await expect(lisFrontOfficeMovementDetailsPage.animalItems).toHaveCount(
+      count
+    )
+  }
+)
+
+// The animal's legend is e.g. "Animal 2 of 2", so "Animal 2" matches with or without the total
+const animalGroup = (page: Page, animal: string) =>
+  page.getByRole('group', {
+    name: new RegExp(String.raw`^${animal}( of \d+)?$`, 'i')
+  })
+
+Then(
+  'there is no Remove button for {string}',
+  async ({ page }, animal: string) => {
+    await expect(animalGroup(page, animal)).toBeVisible()
+    await expect(
+      animalGroup(page, animal).getByRole('button', { name: /^Remove/ })
+    ).toHaveCount(0)
+  }
+)
+
+// Types into one animal's Ear tag number lookup without picking a suggestion,
+// for pages with more than one animal
+When(
+  'I search for {string} in the Ear tag number field for {string}',
+  async ({ page }, value: string, animal: string) => {
+    await animalGroup(page, animal)
+      .getByRole('combobox', { name: 'Ear tag number' })
+      .fill(value)
+  }
+)
+
+// Waits for the list to load first, so an empty list can't pass by mistake
+Then(
+  'the Ear tag number field for {string} does not suggest {string}',
+  async ({ page }, animal: string, earTag: string) => {
+    const suggestions = animalGroup(page, animal).getByRole('option')
+    await expect(suggestions.first()).toBeVisible()
+    await expect(suggestions.filter({ hasText: earTag })).toHaveCount(0)
   }
 )

@@ -33,16 +33,28 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
             | movementType | case                          | movement date | value          |
             | Off movement | invalid format                | 01/01/2025    | £$%^&&         |
             | Off movement | valid format but doesnt exist | 01/01/2025    | UK000000000000 |
+
+
+    Scenario Outline: Movement details - <movementType> - Ear tag number - <case> - no results found
+        When I select "<movementType>" and continue
+        When I submit movement details
+            | Ear tag number | Movement date   |
+            | <value>        | <movement date> |
+        Then I should see the errors:
+            | The animal ear tag number you have entered for animal 1 is not registered |
+
+        Examples:
+            | movementType | case                          | movement date | value          |
             | On movement  | invalid format                | 01/01/2025    | £$%^&&         |
             | On movement  | valid format but doesnt exist | 01/01/2025    | UK000000000000 |
 
     # Continuing with an ear tag typed in, not picked from the suggestions, checks it against the national register
-    Scenario: Movement details - On movement - Ear tag number - Error shown when the ear tag is not registered
+    Scenario: Movement details - Off movement - Ear tag number - Error shown when the ear tag is not registered
         When I select "Off movement" and continue
         And I search for "UK000000000000" in the "Ear tag number" field
         And I type "01/01/2025" into the "Movement date" field
         And I continue from the "Movement details" page
-        Then I should see the error "The animal ear tag number you have entered for animal 1 is not registered"
+        Then I should see the error "The animal ear tag number you have entered for animal 1 is not registered on your holding"
 
     Scenario Outline: Movement details - <movementType> - Movement date errors - <case>
         When I select "<movementType>" and continue
@@ -101,7 +113,7 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
         When I submit movement details
             | Ear tag number | Movement date |
             | UK200000000001 | 1/1/1891      |
-        Then I should see the error "Movement date for animal 1 is too far in the past"
+        Then I should see the error "Movement date for animal 1 must be on or after 1 January 2025"
 
     Scenario: Movement details - Ear tag number - Max length validation
         When I select "On movement" and continue
@@ -130,7 +142,7 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
             | Enter the ear tag number for animal 5                                     |
             | Movement date for animal 6 must be today or in the past                   |
             | Movement date for animal 7 must be a real date, for example 27/3/2026     |
-            | Movement date for animal 8 is too far in the past                         |
+            | Movement date for animal 8 must be on or after 1 January 2025             |
 
     # Ear tag formats from the BA. The validation is in the next release, so remove @fixme then.
     # The ear tags are the BA's examples: replace them with the test data given with the release.
