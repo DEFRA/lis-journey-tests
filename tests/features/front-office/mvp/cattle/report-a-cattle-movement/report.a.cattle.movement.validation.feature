@@ -34,7 +34,6 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
             | Off movement | invalid format                | 01/01/2025    | £$%^&&         |
             | Off movement | valid format but doesnt exist | 01/01/2025    | UK000000000000 |
 
-
     Scenario Outline: Movement details - <movementType> - Ear tag number - <case> - no results found
         When I select "<movementType>" and continue
         When I submit movement details
@@ -156,7 +155,7 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
         When I submit movement details
             | Ear tag number | Movement date |
             | <earTag>       | 01/01/2025    |
-        Then I am on the "Check movement details" page
+        Then I should see the heading "Check movement details"
 
         Examples:
             | movementType | type        | earTag          |
