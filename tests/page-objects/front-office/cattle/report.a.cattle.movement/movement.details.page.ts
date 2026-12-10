@@ -142,7 +142,15 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
       if (!matchingItem) {
         throw new Error(`No animal found matching "${identifier}"`)
       }
-      await matchingItem.getByRole('button', { name: /^Remove/ }).click()
+      // Remove posts the form, so wait for the post to know the click submitted it
+      await Promise.all([
+        this.page.waitForResponse(
+          (response) =>
+            response.request().method() === 'POST' &&
+            response.url().includes('/movement-details')
+        ),
+        matchingItem.getByRole('button', { name: /^Remove/ }).click()
+      ])
       await expect(this.animalItems).toHaveCount(items.length - 1)
     })
   }

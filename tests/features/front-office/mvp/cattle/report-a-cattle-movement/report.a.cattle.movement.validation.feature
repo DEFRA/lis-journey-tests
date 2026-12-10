@@ -53,11 +53,11 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
 
         Examples:
             | movementType | case                      | value          | movement date | error                                                                 |
-            | On movement  | movement date in future   | UK200000000001 | 1/1/2099      | Movement date for animal 1 must be today or in the past               |
-            | On movement  | movement date is tomorrow | UK200000000001 | tomorrow      | Movement date for animal 1 must be today or in the past               |
-            | On movement  | US style movement date    | UK200000000001 | 12/20/2025    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
-            | On movement  | Non leap year             | UK200000000001 | 29/02/2023    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
-            | On movement  | Invalid format            | UK200000000001 | ABCDEFG       | Movement date for animal 1 must be a real date, for example 27/3/2026 |
+            | On movement  | movement date in future   | UK400000000001 | 1/1/2099      | Movement date for animal 1 must be today or in the past               |
+            | On movement  | movement date is tomorrow | UK400000000001 | tomorrow      | Movement date for animal 1 must be today or in the past               |
+            | On movement  | US style movement date    | UK400000000001 | 12/20/2025    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
+            | On movement  | Non leap year             | UK400000000001 | 29/02/2023    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
+            | On movement  | Invalid format            | UK400000000001 | ABCDEFG       | Movement date for animal 1 must be a real date, for example 27/3/2026 |
             | Off movement | movement date in future   | UK200000000001 | 1/1/2099      | Movement date for animal 1 must be today or in the past               |
             | Off movement | movement date is tomorrow | UK200000000001 | tomorrow      | Movement date for animal 1 must be today or in the past               |
             | Off movement | US style movement date    | UK200000000001 | 12/20/2025    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
@@ -73,7 +73,7 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
 
         Examples:
             | movementType | case                | value          | movement date | error                                 |
-            | On movement  | ear tag but no date | UK200000000001 |               | Enter the movement date for animal 1  |
+            | On movement  | ear tag but no date | UK400000000001 |               | Enter the movement date for animal 1  |
             | On movement  | date but no ear tag |                | 01/01/2025    | Enter the ear tag number for animal 1 |
             | Off movement | ear tag but no date | UK200000000002 |               | Enter the movement date for animal 1  |
             | Off movement | date but no ear tag |                | 01/01/2025    | Enter the ear tag number for animal 1 |
@@ -95,7 +95,7 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
         Then I should see the error "The ear tag number for animal 2 has already been added to this movement"
 
     # Reporting deadline not present in prototype, number of days and error message to be confirmed against the story
-  
+
     Scenario: Movement details - Error shown when the movement date is too far in the past
         When I select "Off movement" and continue
         When I submit movement details
@@ -110,35 +110,27 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
         And I continue from the "Movement details" page
         Then the "Ear tag number" field shows the error "Ear tag number for animal 1 must be 15 characters or fewer"
 
-    # Hard limit not set in prototype
-    @fixme
-    Scenario: Movement details - Error shown when more than 20 animals are added
+    # Animal 1 is valid; every other animal has its own ear tag or date error
+    Scenario: Movement details - Verify error messages for multiple animal entries
         When I select "On movement" and continue
         When I submit movement details
             | Ear tag number | Movement date |
-            | UK200000000001 | 01/01/2025    |
-            | UK123456301551 | 01/01/2025    |
-            | UK123456301552 | 01/01/2025    |
-            | UK123456301553 | 01/01/2025    |
-            | UK123456301554 | 01/01/2025    |
-            | UK123456301555 | 01/01/2025    |
-            | UK123456301556 | 01/01/2025    |
-            | UK123456301557 | 01/01/2025    |
-            | UK123456301558 | 01/01/2025    |
-            | UK123456301559 | 01/01/2025    |
-            | UK123456301560 | 01/01/2025    |
-            | UK123456301561 | 01/01/2025    |
-            | UK123456301562 | 01/01/2025    |
-            | UK123456301563 | 01/01/2025    |
-            | UK123456301564 | 01/01/2025    |
-            | UK123456301565 | 01/01/2025    |
-            | UK123456301566 | 01/01/2025    |
-            | UK123456301567 | 01/01/2025    |
-            | UK123456301568 | 01/01/2025    |
-            | UK123456301569 | 01/01/2025    |
-            | UK123456301570 | 01/01/2025    |
-        Then I should see the error "You can only add a maximum of 20 animals"
-
+            | UK400000000001 | 01/01/2025    |
+            | UK000000000000 | 01/01/2025    |
+            | UK400000000001 | 01/01/2025    |
+            | UK400000000004 |               |
+            |                | 01/01/2025    |
+            | UK400000000006 | 1/1/2099      |
+            | UK400000000007 | 29/02/2023    |
+            | UK400000000008 | 1/1/1891      |
+        Then I should see the errors:
+            | The animal ear tag number you have entered for animal 2 is not registered |
+            | The ear tag number for animal 3 has already been added to this movement   |
+            | Enter the movement date for animal 4                                      |
+            | Enter the ear tag number for animal 5                                     |
+            | Movement date for animal 6 must be today or in the past                   |
+            | Movement date for animal 7 must be a real date, for example 27/3/2026     |
+            | Movement date for animal 8 is too far in the past                         |
 
     # Ear tag formats from the BA. The validation is in the next release, so remove @fixme then.
     # The ear tags are the BA's examples: replace them with the test data given with the release.
