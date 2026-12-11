@@ -1,8 +1,15 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthpositive
+@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @holding-22-006-0006
 Feature: Cattle - Register a Cattle Birth - Date of birth date picker
 
+    # Runs on 22/006/0006, one of the multiple holdings user's holdings, so it has its own draft
+    # and runs alongside the other birth features. The @holding tag tells the hook which draft
+    # to clear: keep it the same as the holding opened in the Background.
+    # It saves no calves, so it uses no ear tags. Holding 22/006/0006 has UK324791100001-099
+    # seeded by bin/seed-local-eartags.sql if a scenario needs them
+
     Background: Sign in to the MVP and start Register a cattle birth
-        Given I am authenticated as a front office user with a single CPH holding
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/006/0006" CPH number link
         And I select Register a cattle birth
         # The page keeps the date of birth from an earlier registration
         And I clear the "Date of birth" field

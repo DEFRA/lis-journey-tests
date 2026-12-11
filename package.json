@@ -32,6 +32,7 @@
     "prepare": "husky",
     "test": "npm run test:playwright",
     "test:playwright": "npx playwright install && npm run clean && npx bddgen && npx playwright test --config=playwright.config.ts",
+    "seed:local-eartags": "docker exec -i lis-dev-postgres-1 psql -U lis_api_cattle_ddl -d lis_cattle -v ON_ERROR_STOP=1 < bin/seed-local-eartags.sql",
     "report": "allure generate allure-results --single-file --clean",
     "report:publish": "npm run report; ./bin/publish-tests.sh"
   },

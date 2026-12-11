@@ -185,6 +185,19 @@ Then(
   }
 )
 
+Then(
+  'the cattle {word} BFF response does not contain {string}',
+  (
+    { cattleRegisterBffClient, cattleHomeBffClient },
+    bff: string,
+    text: string
+  ) => {
+    expect(
+      bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).body
+    ).not.toContain(text)
+  }
+)
+
 // Dots for nesting and numbers for list positions, e.g. "data.0.value" or "data.length".
 // The expected value can use a saved value, e.g. "{submissionId}"
 Then(

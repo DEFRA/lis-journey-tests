@@ -9,7 +9,11 @@ const serverTimeout = 5 * 60 * 1000
 const ENV = process.env.ENVIRONMENT ?? 'local'
 const isLocal = ENV === 'local'
 
+// Local and docker runs both use the lis-dev stack, so they share .env.docker: its addresses and
+// the public local-dev API keys. Without them, local runs had no API keys for the API tests and
+// the birth draft hook
 const envFiles: Record<string, string> = {
+  local: '.env.docker',
   docker: '.env.docker',
   dev: '.env.dev'
 }
@@ -84,6 +88,8 @@ if (isGitHubActions || (isCDPEnvironment && !process.env.PROFILE)) {
 export default defineConfig({
   testDir,
   testIgnore,
+  /* Local runs only: seed the lis-dev database with test ear tags once lis-dev is up */
+  globalSetup: isLocal ? './tests/global.setup.ts' : undefined,
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -112,18 +118,20 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       grepInvert: /@cattlebirth|@cattlemovement/
     },
-    // The register a cattle birth scenarios all share one draft on the same holding, which
-    // a hook clears before each scenario (cattle.register.a.cattle.birth.hooks.ts).
-    // The report a cattle movement scenarios also share one draft on that holding, which
-    // the steps clear in the browser (see cattle.report.a.movement.steps.ts).
-    // One worker per journey runs its scenarios one at a time, while everything else
-    // still runs in parallel
+    // Each register a cattle birth feature has its own holding (its @holding tag), and its
+    // scenarios share that holding's one draft, which a hook clears before each scenario
+    // (cattle.register.a.cattle.birth.hooks.ts). So a feature's scenarios run one at a time,
+    // in one worker, while the features run in parallel. Raise the workers with the features
     {
       name: 'chromium-cattle-birth',
       use: { ...devices['Desktop Chrome'] },
       grep: /@cattlebirth/,
-      workers: 1
+      fullyParallel: false,
+      workers: 3
     },
+    // The report a cattle movement scenarios share one draft on 22/001/0001, which the steps
+    // clear in the browser (see cattle.report.a.movement.steps.ts), so they run one at a time
+    // in one worker, while everything else still runs in parallel
     {
       name: 'chromium-cattle-movement',
       use: { ...devices['Desktop Chrome'] },

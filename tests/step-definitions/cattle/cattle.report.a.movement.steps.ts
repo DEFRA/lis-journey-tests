@@ -95,11 +95,14 @@ When(
   }
 )
 
-// The confirmation counts the animals sent, e.g. "1 movement reported" or "2 movements reported"
+// The confirmation panel's heading counts the animals sent, e.g. "1 movement reported" or
+// "2 movements reported"
 Then(
   'I confirm the Movement has been reported with {string}',
   async ({ page }, confirmationText: string) => {
-    await expect(page.getByText(confirmationText)).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: confirmationText, exact: true })
+    ).toBeVisible()
   }
 )
 

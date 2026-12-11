@@ -13,6 +13,15 @@ Before({ tags: '@manual' }, ({ $testInfo }) => {
   )
 })
 
+// @localonly: needs the test data that only local runs seed (bin/seed-local-eartags.sql, run by
+// Playwright's global setup when ENVIRONMENT=local), so skipped in CI and on CDP
+Before({ tags: '@localonly' }, ({ $testInfo }) => {
+  $testInfo.skip(
+    process.env.isLocal !== 'true',
+    'Local only: needs the ear tags that local runs seed (bin/seed-local-eartags.sql)'
+  )
+})
+
 // @nomvpdata: the MVP has no data for these yet. Remove the tag once the data is there
 Before({ tags: '@nomvpdata' }, ({ $testInfo }) => {
   $testInfo.skip(

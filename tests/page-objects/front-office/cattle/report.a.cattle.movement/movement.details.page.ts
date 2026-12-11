@@ -98,10 +98,7 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
     await runInOrder(
       Array.from({ length: Math.max(rowCount - 1, 0) }),
       async (_, index) => {
-        await this.animalItems
-          .last()
-          .getByRole('button', { name: /^Remove/ })
-          .click()
+        await this.pressRemove(this.animalItems.last())
         await expect(this.animalItems).toHaveCount(rowCount - index - 1)
       }
     )
@@ -142,16 +139,24 @@ export class LisFrontOfficeMovementDetailsPage extends BasePage {
       if (!matchingItem) {
         throw new Error(`No animal found matching "${identifier}"`)
       }
-      // Remove posts the form, so wait for the post to know the click submitted it
-      await Promise.all([
-        this.page.waitForResponse(
-          (response) =>
-            response.request().method() === 'POST' &&
-            response.url().includes('/movement-details')
-        ),
-        matchingItem.getByRole('button', { name: /^Remove/ }).click()
-      ])
+      await this.pressRemove(matchingItem)
       await expect(this.animalItems).toHaveCount(items.length - 1)
     })
+  }
+
+  // Remove posts the form, so this waits for the post to know it was submitted.
+  // It presses Enter rather than clicking: on an off movement, a focused ear tag lookup shows
+  // its suggestions inline, which pushes the Remove buttons below it down. A click's mouse down
+  // closes the suggestions, the button moves back up before the mouse up, and no click happens
+  // (the button only gets focus). Enter works wherever the button ends up
+  private async pressRemove(animalItem: Locator) {
+    await Promise.all([
+      this.page.waitForResponse(
+        (response) =>
+          response.request().method() === 'POST' &&
+          response.url().includes('/movement-details')
+      ),
+      animalItem.getByRole('button', { name: /^Remove/ }).press('Enter')
+    ])
   }
 }

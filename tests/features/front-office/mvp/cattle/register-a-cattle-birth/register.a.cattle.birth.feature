@@ -1,5 +1,11 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthpositive
+@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @holding-22-001-0001
 Feature: Cattle - Register a Cattle Birth - Positive scenarios
+
+    # Runs on 22/001/0001, the single holding user's holding, as its scenarios need a herd with
+    # several cows to choose from. The @holding tag tells the hook which draft to clear.
+    # Each scenario, and each Examples row, has its own calf ear tags from this feature's block,
+    # UK324537110001-099, seeded on 22/001/0001 by bin/seed-local-eartags.sql.
+    # Give a new scenario the next unused tag in the block (the highest used is UK324537110074)
 
     Background: Sign in to the MVP and start Register a cattle birth
         Given I am authenticated as a front office user with a single CPH holding
@@ -7,13 +13,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785 @LREG-787
     Scenario: Register a cattle birth via genetic dam with sire details
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value           |
-            | Animal ear tag number      | UK 324537 100001         |
+            | Animal ear tag number      | UK 324537 110001         |
             | Date of birth              | 27 days ago              |
             | Sex                        | Female                   |
             | Breed                      | Baltata Romaneasca (BRO) |
@@ -22,11 +28,11 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008         |
             | Sire name                  | Sire Name                |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100001" is "Ready to send"
-        And I click on the "UK 324537 100001" ear tag link
+        And I verify birth tag number "UK 324537 110001" is "Ready to send"
+        And I click on the "UK 324537 110001" ear tag link
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value           |
-            | Animal ear tag number      | UK 324537 100001         |
+            | Animal ear tag number      | UK 324537 110001         |
             | Date of birth              | 27 days ago              |
             | Sex                        | Female                   |
             | Breed                      | Baltata Romaneasca (BRO) |
@@ -42,13 +48,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Animal ear tag number of the calf from the summary page
-        And I submit valid calf details with "UK324537100002", "27 days ago", "Male", and "Danish Red (DR)"
+        And I submit valid calf details with "UK324537110002", "27 days ago", "Male", and "Danish Red (DR)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100002 |
+            | Animal ear tag number      | UK 324537 110002 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Male             |
             | Breed                      | Danish Red (DR)  |
@@ -57,10 +63,10 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008 |
             | Sire name                  | Sire Name        |
         And I change the "Animal ear tag number" of the calf
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Male", and "Danish Red (DR)"
+        And I submit valid calf details with "UK324537110003", "27 days ago", "Male", and "Danish Red (DR)"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100001 |
+            | Animal ear tag number      | UK 324537 110003 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Male             |
             | Breed                      | Danish Red (DR)  |
@@ -76,13 +82,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Date of birth of the calf from the summary page
-        And I submit valid calf details with "UK324537100003", "27 days ago", "Male", and "Danish Red (DR)"
+        And I submit valid calf details with "UK324537110004", "27 days ago", "Male", and "Danish Red (DR)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100003 |
+            | Animal ear tag number      | UK 324537 110004 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Male             |
             | Breed                      | Danish Red (DR)  |
@@ -91,10 +97,10 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008 |
             | Sire name                  | Sire Name        |
         And I change the "Date of birth" of the calf
-        And I submit valid calf details with "UK324537100001", "20 days ago", "Male", and "Danish Red (DR)"
+        And I submit valid calf details with "UK324537110005", "20 days ago", "Male", and "Danish Red (DR)"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100001 |
+            | Animal ear tag number      | UK 324537 110005 |
             | Date of birth              | 20 days ago      |
             | Sex                        | Male             |
             | Breed                      | Danish Red (DR)  |
@@ -110,13 +116,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Sex of the calf from the summary page
-        And I submit valid calf details with "UK324537100004", "27 days ago", "Male", and "Danish Red (DR)"
+        And I submit valid calf details with "UK324537110006", "27 days ago", "Male", and "Danish Red (DR)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100004 |
+            | Animal ear tag number      | UK 324537 110006 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Male             |
             | Breed                      | Danish Red (DR)  |
@@ -125,10 +131,10 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008 |
             | Sire name                  | Sire Name        |
         And I change the "Sex" of the calf
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Danish Red (DR)"
+        And I submit valid calf details with "UK324537110007", "27 days ago", "Female", and "Danish Red (DR)"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100001 |
+            | Animal ear tag number      | UK 324537 110007 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Female           |
             | Breed                      | Danish Red (DR)  |
@@ -144,13 +150,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Breed of the calf from the summary page
-        And I submit valid calf details with "UK324537100005", "27 days ago", "Male", and "Danish Red (DR)"
+        And I submit valid calf details with "UK324537110008", "27 days ago", "Male", and "Danish Red (DR)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100005 |
+            | Animal ear tag number      | UK 324537 110008 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Male             |
             | Breed                      | Danish Red (DR)  |
@@ -159,10 +165,10 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008 |
             | Sire name                  | Sire Name        |
         And I change the "Breed" of the calf
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Male", and "Yak (YK)"
+        And I submit valid calf details with "UK324537110009", "27 days ago", "Male", and "Yak (YK)"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100001 |
+            | Animal ear tag number      | UK 324537 110009 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Male             |
             | Breed                      | Yak (YK)         |
@@ -178,13 +184,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Dam type from the summary page
-        And I submit valid calf details with "UK324537100006", "27 days ago", "Male", and "Estonian Red (ER)"
+        And I submit valid calf details with "UK324537110010", "27 days ago", "Male", and "Estonian Red (ER)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value    |
-            | Animal ear tag number      | UK 324537 100006  |
+            | Animal ear tag number      | UK 324537 110010  |
             | Date of birth              | 27 days ago       |
             | Sex                        | Male              |
             | Breed                      | Estonian Red (ER) |
@@ -197,7 +203,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000023"
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value    |
-            | Animal ear tag number        | UK 324537 100006  |
+            | Animal ear tag number        | UK 324537 110010  |
             | Date of birth                | 27 days ago       |
             | Sex                          | Male              |
             | Breed                        | Estonian Red (ER) |
@@ -214,13 +220,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Genetic dam ear tag number from the summary page
-        And I submit valid calf details with "UK324537100007", "27 days ago", "Male", and "Estonian Red (ER)"
+        And I submit valid calf details with "UK324537110011", "27 days ago", "Male", and "Estonian Red (ER)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value    |
-            | Animal ear tag number      | UK 324537 100007  |
+            | Animal ear tag number      | UK 324537 110011  |
             | Date of birth              | 27 days ago       |
             | Sex                        | Male              |
             | Breed                      | Estonian Red (ER) |
@@ -232,7 +238,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I add the ear tag of the dam as "UK200000000007"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value    |
-            | Animal ear tag number      | UK 324537 100007  |
+            | Animal ear tag number      | UK 324537 110011  |
             | Date of birth              | 27 days ago       |
             | Sex                        | Male              |
             | Breed                      | Estonian Red (ER) |
@@ -248,13 +254,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Sire Ear tag from the summary page
-        And I submit valid calf details with "UK324537100008", "27 days ago", "Female", and "Flekvieh (FKV)"
+        And I submit valid calf details with "UK324537110012", "27 days ago", "Female", and "Flekvieh (FKV)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100008 |
+            | Animal ear tag number      | UK 324537 110012 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Female           |
             | Breed                      | Flekvieh (FKV)   |
@@ -266,7 +272,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I submit the sire ear tag number as "UK123456501105"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100008 |
+            | Animal ear tag number      | UK 324537 110012 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Female           |
             | Breed                      | Flekvieh (FKV)   |
@@ -282,13 +288,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Sire Name from the summary page
-        And I submit valid calf details with "UK324537100009", "27 days ago", "Female", and "Flekvieh (FKV)"
+        And I submit valid calf details with "UK324537110013", "27 days ago", "Female", and "Flekvieh (FKV)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100009 |
+            | Animal ear tag number      | UK 324537 110013 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Female           |
             | Breed                      | Flekvieh (FKV)   |
@@ -300,7 +306,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I submit the sire name as "Sire Name 2"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100009 |
+            | Animal ear tag number      | UK 324537 110013 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Female           |
             | Breed                      | Flekvieh (FKV)   |
@@ -316,13 +322,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785 @LREG-787
     Scenario: Register a cattle birth via genetic dam with sire details and add another animal
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110014", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value           |
-            | Animal ear tag number      | UK 324537 100001         |
+            | Animal ear tag number      | UK 324537 110014         |
             | Date of birth              | 27 days ago              |
             | Sex                        | Female                   |
             | Breed                      | Baltata Romaneasca (BRO) |
@@ -331,15 +337,15 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008         |
             | Sire name                  | Sire Name                |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100001" is "Ready to send"
+        And I verify birth tag number "UK 324537 110014" is "Ready to send"
         And I submit "Yes" for add more animals for births
-        And I submit valid calf details with "UK324537100002", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit valid calf details with "UK324537110015", "27 days ago", "Female", and "Charolais (CH)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name2"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100002 |
+            | Animal ear tag number      | UK 324537 110015 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Female           |
             | Breed                      | Charolais (CH)   |
@@ -348,7 +354,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008 |
             | Sire name                  | Sire Name2       |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100002" is "Ready to send"
+        And I verify birth tag number "UK 324537 110015" is "Ready to send"
         And I submit "No" for add more animals for births
         And I send my cattle birth report
     # Sending the report is not on the MVP until next sprint: uncomment these two steps then
@@ -357,13 +363,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # Back on the tracker goes to the last calf added, and the calves already added are kept
     @LREG-787
     Scenario: Register new cattle births - Go back from the progress tracker - the calves added are kept
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110016", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add no sire details
         And I continue from the "Check calf details" page
         And I submit "Yes" for add more animals for births
-        And I submit valid calf details with "UK324537100002", "27 days ago", "Male", and "Charolais (CH)"
+        And I submit valid calf details with "UK324537110017", "27 days ago", "Male", and "Charolais (CH)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add no sire details
@@ -371,10 +377,10 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         When I select Back from the Register new cattle births page
         Then I verify the Check calf details summary page has:
             | Field                 | Expected value   |
-            | Animal ear tag number | UK 324537 100002 |
+            | Animal ear tag number | UK 324537 110017 |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100001" is "Ready to send"
-        And I verify birth tag number "UK 324537 100002" is "Ready to send"
+        And I verify birth tag number "UK 324537 110016" is "Ready to send"
+        And I verify birth tag number "UK 324537 110017" is "Ready to send"
 
     # Cancel draft button not functional
     @fixme
@@ -412,7 +418,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         Then I verify the Animals registered table has:
             | Ear tag number   | Date of birth | Date on holding | Sex    | Breed |
             | UK 123456 301550 | 2 Sep 2026    | 2 Sep 2026      | Male   | HER   |
-            | UK 324537 100002 | 2 Sep 2026    | 2 Sep 2026      | Female | HER   |
+            | UK 324537 110018 | 2 Sep 2026    | 2 Sep 2026      | Female | HER   |
             | UK 123456 301552 | 5 Sep 2026    | 5 Sep 2026      | Male   | HER   |
             | UK 123456 301553 | 5 Sep 2026    | 5 Sep 2026      | Female | HER   |
 
@@ -458,19 +464,19 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # Cancelling the only calf is the one way to see the tracker with no calves in it.
     @LREG-781 @LREG-782 @LREG-783 @LREG-785 @LREG-787
     Scenario: Register a cattle birth via genetic dam with sire details and then cancel the registration
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110019", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         And I cancel the cattle birth registration
         And I select "Yes" on the cancellation confirmation page
         Then I am returned to Register new cattle births page
-        And I should see the message "You have not added any animals to this registration."
+        And I should see the message "No calves have been added."
         And the Add more animals question has the options Yes and No
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam with sire details, cancel and then abort the cancellation
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110020", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
@@ -482,19 +488,19 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     @fixme
     Scenario: Register a cattle birth via genetic dam with sire details, cancel - the draft is discarded
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110021", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         And I cancel the cattle birth registration
         And I select "Yes" on the cancellation confirmation page
         Then I am returned to Register new cattle births page
-        And birth tag number "UK 324537 100001" is not listed
+        And birth tag number "UK 324537 110021" is not listed
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     @fixme
     Scenario: Register a cattle birth via genetic dam with sire details, abort the cancellation - the draft is kept
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110022", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
@@ -502,7 +508,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I select "No" on the cancellation confirmation page
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value           |
-            | Animal ear tag number      | UK 324537 100001         |
+            | Animal ear tag number      | UK 324537 110022         |
             | Date of birth              | 27 days ago              |
             | Sex                        | Female                   |
             | Breed                      | Baltata Romaneasca (BRO) |
@@ -514,7 +520,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     @fixme
     Scenario: Register a cattle birth via genetic dam with sire details, cancel and then go Back - the draft is kept
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110023", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
@@ -522,7 +528,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I select Back on the cancellation confirmation page
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value           |
-            | Animal ear tag number      | UK 324537 100001         |
+            | Animal ear tag number      | UK 324537 110023         |
             | Date of birth              | 27 days ago              |
             | Sex                        | Female                   |
             | Breed                      | Baltata Romaneasca (BRO) |
@@ -537,13 +543,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam with no sire details
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Male", and "Guernsey (GU)"
+        And I submit valid calf details with "UK324537110024", "27 days ago", "Male", and "Guernsey (GU)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add no sire details
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value   |
-            | Animal ear tag number      | UK 324537 100001 |
+            | Animal ear tag number      | UK 324537 110024 |
             | Date of birth              | 27 days ago      |
             | Sex                        | Male             |
             | Breed                      | Guernsey (GU)    |
@@ -552,7 +558,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | Not provided     |
             | Sire name                  | Not provided     |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100001" is "Ready to send"
+        And I verify birth tag number "UK 324537 110024" is "Ready to send"
         And I submit "No" for add more animals for births
         And I send my cattle birth report
     # Sending the report is not on the MVP until next sprint: uncomment these two steps then
@@ -560,13 +566,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam with no sire details
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Heck (HK)"
+        And I submit valid calf details with "UK324537110025", "27 days ago", "Female", and "Heck (HK)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000023"
         And I add no sire details
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value   |
-            | Animal ear tag number        | UK 324537 100001 |
+            | Animal ear tag number        | UK 324537 110025 |
             | Date of birth                | 27 days ago      |
             | Sex                          | Female           |
             | Breed                        | Heck (HK)        |
@@ -576,7 +582,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number          | Not provided     |
             | Sire name                    | Not provided     |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100001" is "Ready to send"
+        And I verify birth tag number "UK 324537 110025" is "Ready to send"
         And I submit "No" for add more animals for births
         And I send my cattle birth report
     # Sending the report is not on the MVP until next sprint: uncomment these two steps then
@@ -584,13 +590,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam with sire details
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Irish Moiled (IM)"
+        And I submit valid calf details with "UK324537110026", "27 days ago", "Female", and "Irish Moiled (IM)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000023"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value    |
-            | Animal ear tag number        | UK 324537 100001  |
+            | Animal ear tag number        | UK 324537 110026  |
             | Date of birth                | 27 days ago       |
             | Sex                          | Female            |
             | Breed                        | Irish Moiled (IM) |
@@ -600,7 +606,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number          | UK 200000 000008  |
             | Sire name                    | Sire Name         |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100001" is "Ready to send"
+        And I verify birth tag number "UK 324537 110026" is "Ready to send"
         And I submit "No" for add more animals for births
         And I send my cattle birth report
     # Sending the report is not on the MVP until next sprint: uncomment these two steps then
@@ -608,13 +614,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam then change the surrogate dam ear tag number
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Irish Moiled (IM)"
+        And I submit valid calf details with "UK324537110027", "27 days ago", "Female", and "Irish Moiled (IM)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000023"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value    |
-            | Animal ear tag number        | UK 324537 100001  |
+            | Animal ear tag number        | UK 324537 110027  |
             | Date of birth                | 27 days ago       |
             | Sex                          | Female            |
             | Breed                        | Irish Moiled (IM) |
@@ -627,7 +633,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000021"
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value    |
-            | Animal ear tag number        | UK 324537 100001  |
+            | Animal ear tag number        | UK 324537 110027  |
             | Date of birth                | 27 days ago       |
             | Sex                          | Female            |
             | Breed                        | Irish Moiled (IM) |
@@ -644,7 +650,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam then change the genetic dam ear tag number
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Irish Moiled (IM)"
+        And I submit valid calf details with "UK324537110028", "27 days ago", "Female", and "Irish Moiled (IM)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000023"
         And I add sire details with "UK200000000008" and "Sire Name"
@@ -652,7 +658,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I add a genetic dam ear tag number as "UK200000000009" and a surrogate dam ear tag number as "UK300000000023"
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value    |
-            | Animal ear tag number        | UK 324537 100001  |
+            | Animal ear tag number        | UK 324537 110028  |
             | Date of birth                | 27 days ago       |
             | Sex                          | Female            |
             | Breed                        | Irish Moiled (IM) |
@@ -664,7 +670,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam then change the Dam type to genetic from the summary page
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Irish Moiled (IM)"
+        And I submit valid calf details with "UK324537110029", "27 days ago", "Female", and "Irish Moiled (IM)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000023"
         And I add sire details with "UK200000000008" and "Sire Name"
@@ -673,7 +679,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I add the ear tag of the dam as "UK200000000009"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value    |
-            | Animal ear tag number      | UK 324537 100001  |
+            | Animal ear tag number      | UK 324537 110029  |
             | Date of birth              | 27 days ago       |
             | Sex                        | Female            |
             | Breed                      | Irish Moiled (IM) |
@@ -686,13 +692,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     # The genetic dam ear tag is optional on the surrogate dam page, and shows "Not provided" when left empty
     Scenario: Register a cattle birth via surrogate dam with no genetic dam ear tag number
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Irish Moiled (IM)"
+        And I submit valid calf details with "UK324537110030", "27 days ago", "Female", and "Irish Moiled (IM)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I add a genetic dam ear tag number as "" and a surrogate dam ear tag number as "UK300000000023"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value    |
-            | Animal ear tag number        | UK 324537 100001  |
+            | Animal ear tag number        | UK 324537 110030  |
             | Date of birth                | 27 days ago       |
             | Sex                          | Female            |
             | Breed                        | Irish Moiled (IM) |
@@ -704,13 +710,13 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Go back from Register cattle birth via genetic dam page and verify entered details remain
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110031", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value           |
-            | Animal ear tag number      | UK 324537 100001         |
+            | Animal ear tag number      | UK 324537 110031         |
             | Date of birth              | 27 days ago              |
             | Sex                        | Female                   |
             | Breed                      | Baltata Romaneasca (BRO) |
@@ -729,20 +735,20 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And the previously entered Dam type "Calf born via genetic dam" is still checked:
         When I select Back from the Dam type page
         And the previously entered calf details are still populated:
-            | Animal ear tag number | UK324537100001           |
+            | Animal ear tag number | UK324537110031           |
             | Date of birth         | 27 days ago              |
             | Sex                   | Female                   |
             | Breed                 | Baltata Romaneasca (BRO) |
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Go back from Register a cattle birth via surrogate dam and verify entered details remain
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Irish Moiled (IM)"
+        And I submit valid calf details with "UK324537110032", "27 days ago", "Female", and "Irish Moiled (IM)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I add a genetic dam ear tag number as "UK200000000007" and a surrogate dam ear tag number as "UK300000000023"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                        | Expected value    |
-            | Animal ear tag number        | UK 324537 100001  |
+            | Animal ear tag number        | UK 324537 110032  |
             | Date of birth                | 27 days ago       |
             | Sex                          | Female            |
             | Breed                        | Irish Moiled (IM) |
@@ -763,7 +769,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And the previously entered Dam type "Calf born via surrogate dam" is still checked:
         When I select Back from the Dam type page
         And the previously entered calf details are still populated:
-            | Animal ear tag number | UK324537100001    |
+            | Animal ear tag number | UK324537110032    |
             | Date of birth         | 27 days ago       |
             | Sex                   | Female            |
             | Breed                 | Irish Moiled (IM) |
@@ -779,21 +785,21 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-781 @LREG-782 @LREG-785 @LREG-787
     Scenario: Go back from Calf details after submitting it - the calf is shown as Incomplete
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110033", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         When I select Back from the Dam type page
         And I select Back from the Calf details page
         Then I am returned to Register new cattle births page
-        And I verify birth tag number "UK 324537 100001" is "Incomplete"
+        And I verify birth tag number "UK 324537 110033" is "Incomplete"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth with todays date as date of birth
-        And I submit valid calf details with "UK324537100001", "today", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110034", "today", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add sire details with "UK200000000008" and "Sire Name"
         Then I verify the Check calf details summary page has:
             | Field                      | Expected value           |
-            | Animal ear tag number      | UK 324537 100001         |
+            | Animal ear tag number      | UK 324537 110034         |
             | Date of birth              | today                    |
             | Sex                        | Female                   |
             | Breed                      | Baltata Romaneasca (BRO) |
@@ -802,7 +808,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire ear tag number        | UK 200000 000008         |
             | Sire name                  | Sire Name                |
         And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324537 100001" is "Ready to send"
+        And I verify birth tag number "UK 324537 110034" is "Ready to send"
         And I submit "No" for add more animals for births
         And I send my cattle birth report
     # Sending the report is not on the MVP until next sprint: uncomment these two steps then
@@ -810,20 +816,20 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-782
     Scenario: Register a cattle birth - Dam details caption shows the calf ear tag number
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
-        Then the "Dam details" page caption shows "Official animal ear tag number: UK 324537 100001"
+        And I submit valid calf details with "UK324537110035", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        Then the "Dam details" page caption shows "Official animal ear tag number: UK 324537 110035"
 
     @LREG-783
     Scenario: Register a cattle birth - Genetic dam details caption shows the calf ear tag number
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110036", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
-        Then the "Genetic dam details" page caption shows "Official animal ear tag number: UK 324537 100001"
+        Then the "Genetic dam details" page caption shows "Official animal ear tag number: UK 324537 110036"
 
     @LREG-784
     Scenario: Register a cattle birth - Genetic and surrogate dam details caption shows the calf ear tag number
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110037", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
-        Then the "Genetic and surrogate dam details" page caption shows "Official animal ear tag number: UK 324537 100001"
+        Then the "Genetic and surrogate dam details" page caption shows "Official animal ear tag number: UK 324537 110037"
 
     @LREG-781
     Scenario Outline: Calf Details - <field> - search using <case> '<searchTerm>' - matching tags are suggested
@@ -832,9 +838,9 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And every suggestion in the "<field>" field contains "<searchTerm>"
         Examples: Partial and full ear tags
             | field                 | case          | searchTerm     | suggestion     |
-            | Animal ear tag number | last 3 digits | 001            | UK324537100001 |
-            | Animal ear tag number | herd mark     | 3245371        | UK324537100001 |
-            | Animal ear tag number | full ear tag  | UK324537100001 | UK324537100001 |
+            | Animal ear tag number | last 3 digits | 038            | UK324537110038 |
+            | Animal ear tag number | herd mark     | 3245371        | UK324537110049 |
+            | Animal ear tag number | full ear tag  | UK324537110050 | UK324537110050 |
 
     @LREG-781
     Scenario Outline: Calf Details - Breed - search using <case> '<searchTerm>' - matching breeds are suggested
@@ -860,14 +866,14 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     # A calf already in the registration is removed from the lookup, so it can't be added twice
     Scenario: Register a cattle birth - Add another animal - a calf already added is not suggested
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110039", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         And I add no sire details
         And I continue from the "Check calf details" page
         And I submit "Yes" for add more animals for births
         When I search for "3245371" in the "Animal ear tag number" field
-        Then the "Animal ear tag number" field does not suggest "UK324537100001"
+        Then the "Animal ear tag number" field does not suggest "UK324537110039"
 
     @LREG-781
     # A breed typed without picking a suggestion is matched when the form is submitted. This is the
@@ -889,26 +895,26 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-783
     Scenario Outline: Genetic Dam Details - <field> - search using <case> '<searchTerm>' - matching dams are suggested
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         When I search for "<searchTerm>" in the "<field>" field
         Then the "<field>" field suggests "<suggestion>"
         And every suggestion in the "<field>" field contains "<searchTerm>"
         Examples: Partial and full ear tags
-            | field                 | case          | searchTerm     | suggestion     |
-            | Animal ear tag number | last 3 digits | 007            | UK200000000007 |
-            | Animal ear tag number | herd mark     | 200000         | UK200000000007 |
-            | Animal ear tag number | full ear tag  | UK200000000007 | UK200000000007 |
+            | calfTag        | field                 | case          | searchTerm     | suggestion     |
+            | UK324537110040 | Animal ear tag number | last 3 digits | 007            | UK200000000007 |
+            | UK324537110051 | Animal ear tag number | herd mark     | 200000         | UK200000000007 |
+            | UK324537110052 | Animal ear tag number | full ear tag  | UK200000000007 | UK200000000007 |
 
     @LREG-783
     Scenario: Genetic Dam Details - Animal ear tag number - typing more of the ear tag narrows the suggestions
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110041", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         Then searching "1" then "UK200000000007" in the "Animal ear tag number" field suggests fewer matches
 
     @LREG-783
     Scenario: Genetic Dam Details - Select a dam from the suggestions and continue
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110042", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         When I search for "001" in the "Animal ear tag number" field
         And I select "UK300000000011" from the "Animal ear tag number" field suggestions
@@ -917,20 +923,64 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     @LREG-784
     Scenario Outline: Surrogate Dam Details - <field> - search using <case> '<searchTerm>' - matching dams are suggested
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
         When I search for "<searchTerm>" in the "<field>" field
         Then the "<field>" field suggests "<suggestion>"
         And every suggestion in the "<field>" field contains "<searchTerm>"
         Examples: Partial and full ear tags
-            | field                        | case          | searchTerm     | suggestion     |
-            | Surrogate dam ear tag number | last 3 digits | 023            | UK300000000023 |
-            | Surrogate dam ear tag number | herd mark     | 300000         | UK300000000023 |
-            | Surrogate dam ear tag number | full ear tag  | UK300000000023 | UK300000000023 |
+            | calfTag        | field                        | case          | searchTerm     | suggestion     |
+            | UK324537110043 | Surrogate dam ear tag number | last 3 digits | 023            | UK300000000023 |
+            | UK324537110053 | Surrogate dam ear tag number | herd mark     | 300000         | UK300000000023 |
+            | UK324537110054 | Surrogate dam ear tag number | full ear tag  | UK300000000023 | UK300000000023 |
+
+    # The ear tag lookups ignore spaces and letter case, like the cattle on holding search
+    @LREG-781
+    Scenario Outline: Calf Details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'
+        When I search for "<searchTerm>" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests "<suggestion>"
+        And every suggestion in the "Animal ear tag number" field contains "<searchTerm>"
+
+        Examples:
+            | searchTerm       | suggestion     |
+            | UK324537 110063  | UK324537110063 |
+            | UK 324537110064  | UK324537110064 |
+            | uk 324537 110065 | UK324537110065 |
+            | uk324537110066   | UK324537110066 |
+
+    @LREG-783
+    Scenario Outline: Genetic Dam Details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via genetic dam"
+        When I search for "<searchTerm>" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests "UK200000000007"
+        And every suggestion in the "Animal ear tag number" field contains "<searchTerm>"
+
+        Examples:
+            | calfTag        | searchTerm       |
+            | UK324537110067 | UK200000 000007  |
+            | UK324537110068 | UK 200000000007  |
+            | UK324537110069 | uk 200000 000007 |
+            | UK324537110070 | uk200000000007   |
+
+    @LREG-784
+    Scenario Outline: Surrogate Dam Details - Surrogate dam ear tag number - search ignores spaces and letter case - '<searchTerm>'
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via surrogate dam"
+        When I search for "<searchTerm>" in the "Surrogate dam ear tag number" field
+        Then the "Surrogate dam ear tag number" field suggests "UK300000000023"
+        And every suggestion in the "Surrogate dam ear tag number" field contains "<searchTerm>"
+
+        Examples:
+            | calfTag        | searchTerm       |
+            | UK324537110071 | UK300000 000023  |
+            | UK324537110072 | UK 300000000023  |
+            | UK324537110073 | uk 300000 000023 |
+            | UK324537110074 | uk300000000023   |
 
     @LREG-784
     Scenario: Surrogate Dam Details - Select a surrogate dam from the suggestions and continue
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110044", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
         When I search for "UK200000000007" in the "Genetic dam ear tag number (optional)" field
         And I search for "200" in the "Surrogate dam ear tag number" field
@@ -941,7 +991,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     @LREG-784
     # The genetic dam ear tag is not validated, only the surrogate dam ear tag is
     Scenario: Surrogate Dam Details - A genetic dam ear tag that is not in the herd is accepted
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324537110045", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
         When I add a genetic dam ear tag number as "UK000000000000" and a surrogate dam ear tag number as "UK300000000023"
         Then I should see the heading "Sire details"
@@ -950,18 +1000,18 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # validation will probably be added later: check these cases are still accepted when it is
     @fixme
     Scenario Outline: Sire Details - <case> - is accepted
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I add the ear tag of the dam as "UK200000000007"
         When I add sire details with "<earTag>" and "<name>"
         Then I should see the heading "Check calf details"
 
         Examples:
-            | case                         | earTag          | name      |
-            | ear tag not in the herd      | UK000000000000  | Sire Name |
-            | name with special characters | UK200000000007  | £$%^&&    |
-            | EU import ear tag            | IE123456789012  | Sire Name |
-            | Pre-2000 UK ear tag          | UK AB1234 00123 | Sire Name |
+            | calfTag        | case                         | earTag          | name      |
+            | UK324537110046 | ear tag not in the herd      | UK000000000000  | Sire Name |
+            | UK324537110055 | name with special characters | UK200000000007  | £$%^&&    |
+            | UK324537110056 | EU import ear tag            | IE123456789012  | Sire Name |
+            | UK324537110057 | Pre-2000 UK ear tag          | UK AB1234 00123 | Sire Name |
 
     # Ear tag formats from the BA. The validation is in the next release, so remove @fixme then.
     # The ear tags are the BA's examples: replace them with the test data given with the release.
@@ -984,28 +1034,28 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # Same as above: waiting for the ear tag validation in the next release
     @fixme
     Scenario Outline: Genetic Dam Details - Animal ear tag number - <type> ear tag '<earTag>' is accepted
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         When I add the ear tag of the dam as "<earTag>"
         Then I should see the heading "Sire details"
 
         Examples:
-            | type        | earTag          |
-            | EU import   | IE123456789012  |
-            | EU import   | FR123456789012  |
-            | EU import   | DE123456789012  |
-            | Pre-2000 UK | UK AB1234 00123 |
+            | calfTag        | type        | earTag          |
+            | UK324537110047 | EU import   | IE123456789012  |
+            | UK324537110058 | EU import   | FR123456789012  |
+            | UK324537110059 | EU import   | DE123456789012  |
+            | UK324537110060 | Pre-2000 UK | UK AB1234 00123 |
 
     # Same as above: waiting for the ear tag validation in the next release
     @fixme
     Scenario Outline: Surrogate Dam Details - <type> ear tags '<geneticDam>' and '<surrogateDam>' are accepted
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
         When I add a genetic dam ear tag number as "<geneticDam>" and a surrogate dam ear tag number as "<surrogateDam>"
         Then I should see the heading "Sire details"
 
         Examples:
-            | type        | geneticDam      | surrogateDam   |
-            | EU import   | IE123456789012  | FR123456789012 |
-            | EU import   | DE123456789012  | IE123456789013 |
-            | Pre-2000 UK | UK AB1234 00123 | IE123456789012 |
+            | calfTag        | type        | geneticDam      | surrogateDam   |
+            | UK324537110048 | EU import   | IE123456789012  | FR123456789012 |
+            | UK324537110061 | EU import   | DE123456789012  | IE123456789013 |
+            | UK324537110062 | Pre-2000 UK | UK AB1234 00123 | IE123456789012 |
