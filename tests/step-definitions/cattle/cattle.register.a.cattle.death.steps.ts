@@ -1,5 +1,5 @@
 import { expect } from 'playwright/test'
-import { Then, When } from '../../fixtures/test.fixture'
+import { Given, Then, When } from '../../fixtures/test.fixture'
 import { DataTable } from 'playwright-bdd'
 import { resolveDisplayDate, resolveInputDate } from '../../utils/dates'
 
@@ -42,7 +42,7 @@ Then(
     const expectedDetails = Object.fromEntries(
       dataTable
         .rows()
-        .map(([field, value]) => [field, resolveDisplayDate(value, '2-digit')])
+        .map(([field, value]) => [field, resolveDisplayDate(value)])
     )
     await lisFrontOfficeCheckAnimalDetailsPage.verifySummaryDetails(
       expectedDetails
@@ -119,6 +119,74 @@ When(
 )
 
 Then(
+  'the Accept and send button is disabled',
+  async ({ lisFrontOfficeSubmitCattleDeathPage }) => {
+    await expect(
+      lisFrontOfficeSubmitCattleDeathPage.acceptAndSendButton
+    ).toBeDisabled()
+  }
+)
+
+// Placeholder until the devs give us a way to make the death report service return a 5xx
+Given('the cattle death report service is failing', () => {
+  throw new Error(
+    'Not implemented: needs a dev way to force the death report service to fail'
+  )
+})
+
+// Placeholder until we know how a keeper reaches an empty Report cattle deaths page
+Given('I am on an empty Report cattle deaths page', () => {
+  throw new Error(
+    'Not implemented: no known way to reach an empty Report cattle deaths page'
+  )
+})
+
+Then(
+  'the Report cattle deaths page shows the add more animals options',
+  async ({ lisFrontOfficeReportCattleDeathsPage }) => {
+    const tracker = lisFrontOfficeReportCattleDeathsPage
+    await expect(tracker.yesRadio).toBeVisible()
+    await expect(tracker.noRadio).toBeVisible()
+    await expect(tracker.continueButton).toBeVisible()
+  }
+)
+
+When(
+  'I select Back from the Report cattle deaths page',
+  async ({ lisFrontOfficeReportCattleDeathsPage }) => {
+    await expect(lisFrontOfficeReportCattleDeathsPage.heading).toBeVisible()
+    await lisFrontOfficeReportCattleDeathsPage.backLink.click()
+  }
+)
+
+When(
+  'I select Back from the Now send your cattle death report page',
+  async ({ lisFrontOfficeSubmitCattleDeathPage }) => {
+    await expect(lisFrontOfficeSubmitCattleDeathPage.heading).toBeVisible()
+    await lisFrontOfficeSubmitCattleDeathPage.backLink.click()
+  }
+)
+
+When(
+  'I select Back from the Animal details page',
+  async ({ lisFrontOfficeAnimalDetailsPage }) => {
+    await expect(lisFrontOfficeAnimalDetailsPage.heading).toBeVisible()
+    await lisFrontOfficeAnimalDetailsPage.backLink.click()
+  }
+)
+
+Then(
+  'the animal registered answer {string} is still selected',
+  async ({ lisFrontOfficeIsTheAnimalRegisteredPage }, answer: 'Yes' | 'No') => {
+    const registeredPage = lisFrontOfficeIsTheAnimalRegisteredPage
+    await expect(registeredPage.heading).toBeVisible()
+    await expect(
+      answer === 'Yes' ? registeredPage.yesRadio : registeredPage.noRadio
+    ).toBeChecked()
+  }
+)
+
+Then(
   'the previously entered registered animal details are still populated:',
   async ({ lisFrontOfficeAnimalDetailsPage }, dataTable: DataTable) => {
     await lisFrontOfficeAnimalDetailsPage.verifyInputValues(
@@ -158,5 +226,12 @@ Then(
     }
 
     await expect(sexRadio).toBeChecked()
+  }
+)
+
+When(
+  'I select {string} as the sex of the animal',
+  async ({ lisFrontOfficeAnimalDetailsPage }, sexOfAnimal: string) => {
+    await lisFrontOfficeAnimalDetailsPage.selectSexOfCalf(sexOfAnimal)
   }
 )

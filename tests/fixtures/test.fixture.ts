@@ -5,6 +5,7 @@ import { LisBackOfficeClient } from '../features/support/api/lis.back.office.cli
 import {
   CattleServiceClient,
   cattleApi,
+  cattleDeathBff,
   cattleHomeBff,
   cattleRegisterBff
 } from '../features/support/api/cattle.api.client'
@@ -54,6 +55,7 @@ export const test = base.extend<{
   lisBackOfficeClient: LisBackOfficeClient
   cattleApiClient: CattleServiceClient
   cattleRegisterBffClient: CattleServiceClient
+  cattleDeathBffClient: CattleServiceClient
   cattleHomeBffClient: CattleServiceClient
   lisFrontOfficeHomePage: LisFrontOfficeHomePage
   lisBackOfficeHomePage: LisBackOfficeHomePage
@@ -142,6 +144,11 @@ export const test = base.extend<{
   // Deletes whatever the test created once it has finished
   cattleRegisterBffClient: async ({ $testInfo }, use) => {
     const client = new CattleServiceClient($testInfo, cattleRegisterBff)
+    await use(client)
+    await client.deleteCreatedData()
+  },
+  cattleDeathBffClient: async ({ $testInfo }, use) => {
+    const client = new CattleServiceClient($testInfo, cattleDeathBff)
     await use(client)
     await client.deleteCreatedData()
   },

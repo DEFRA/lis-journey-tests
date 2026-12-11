@@ -3,6 +3,7 @@ import { faker } from '@faker-js/faker'
 import { DataTable } from 'playwright-bdd'
 import { runInOrder } from '../../utils/run.in.order'
 import { Then, When } from '../../fixtures/test.fixture'
+import { DatePicker } from '../../page-objects/front-office/cattle/components/date.picker'
 
 // These steps work on any cattle form page.
 // The field is the input's label, e.g. "Animal ear tag number" or "Breed".
@@ -39,6 +40,21 @@ When('I continue from the {string} page', async ({ page }, heading: string) => {
   ).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
 })
+
+// A quirk of playwright on some pages means the continue button is not clicked despite being highighted
+// This method should only be used for those instances as will cause errors for pages where this issue does not occur
+When(
+  'I select Continue from the {string} page',
+  async ({ page }, heading: string) => {
+    await expect(
+      page.getByRole('heading', { name: heading, exact: true })
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    if (await page.getByRole('button', { name: 'Continue' }).isEnabled()) {
+      await page.getByRole('button', { name: 'Continue' }).click()
+    }
+  }
+)
 
 // Types into a lookup field without picking a suggestion, e.g. for values with no results
 When(
@@ -161,21 +177,29 @@ When('I focus the {string} field', async ({ page }, label: string) => {
   await fieldByLabel(page, label).focus()
 })
 
+Then('the {string} field has focus', async ({ page }, label: string) => {
+  await expect(fieldByLabel(page, label)).toBeFocused()
+})
+
 // Presses Tab once per row and checks the row's element has focus, e.g. | button | Continue |.
-// Names are exact so "Male" doesn't also match "Female"
+// Names are exact so "Male" doesn't also match "Female".
+// Role "datepicker" is the Choose date button of the named date field, e.g. | datepicker | Date of death |,
+// for pages with more than one date picker
 Then(
   'pressing Tab moves focus through:',
   async ({ page }, dataTable: DataTable) => {
     await runInOrder(dataTable.hashes(), async ({ Role, Name }) => {
       await page.keyboard.press('Tab')
-      await expect(
-        page
-          .getByRole(Role as Parameters<Page['getByRole']>[0], {
-            name: Name,
-            exact: true
-          })
-          .filter({ visible: true })
-      ).toBeFocused()
+      const element =
+        Role === 'datepicker'
+          ? DatePicker.forField(page, Name).chooseDateButton
+          : page
+              .getByRole(Role as Parameters<Page['getByRole']>[0], {
+                name: Name,
+                exact: true
+              })
+              .filter({ visible: true })
+      await expect(element).toBeFocused()
     })
   }
 )

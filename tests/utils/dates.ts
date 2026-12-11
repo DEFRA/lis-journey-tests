@@ -30,13 +30,14 @@ function keywordToDate(value: string) {
 
 // Turns a date keyword into the date as shown on summary pages, e.g. "27 days ago" -> "20 October 2026",
 // and replaces the word "today" inside text, e.g. "Moved today" -> "Moved 30 October 2026"
-// Use day '2-digit' for pages that show a leading zero, e.g. "01 January 2026"
-export function resolveDisplayDate(
-  value: string,
-  day: 'numeric' | '2-digit' = 'numeric'
-) {
+// Days have no leading zero, e.g. "1 December 2026"
+export function resolveDisplayDate(value: string) {
   const format = (date: Date) =>
-    date.toLocaleDateString('en-GB', { day, month: 'long', year: 'numeric' })
+    date.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    })
 
   const date = keywordToDate(value)
   if (date) return format(date)

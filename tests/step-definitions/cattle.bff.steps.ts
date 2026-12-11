@@ -7,14 +7,16 @@ import {
 } from '../features/support/api/cattle.api.client'
 
 // Generic steps for the cattle BFFs: "register" for the cattle register BFF
-// (lis-be4fe-cattle-register) and "home" for the cattle home BFF (lis-be4fe-cattle-home).
-// Requests and responses are handled by CattleServiceClient
-// (tests/features/support/api/cattle.api.client.ts).
+// (lis-be4fe-cattle-register), "death" for the cattle death BFF (lis-be4fe-cattle-death)
+// and "home" for the cattle home BFF (lis-be4fe-cattle-home).
+// Register and death have the same submission endpoints. Requests and responses are handled by
+// CattleServiceClient (tests/features/support/api/cattle.api.client.ts).
 // A CPH such as "03/202/0021" goes straight into the path, as the BFFs take it as county/parish/holding.
 // {submissionId} in a path or body is the ID saved by "I start a submission ..."
 
 type BffClients = {
   cattleRegisterBffClient: CattleServiceClient
+  cattleDeathBffClient: CattleServiceClient
   cattleHomeBffClient: CattleServiceClient
 }
 
@@ -22,38 +24,43 @@ function bffClient(clients: BffClients, bff: string) {
   if (bff === 'register') {
     return clients.cattleRegisterBffClient
   }
+  if (bff === 'death') {
+    return clients.cattleDeathBffClient
+  }
   if (bff === 'home') {
     return clients.cattleHomeBffClient
   }
-  throw new Error(`No cattle BFF called "${bff}": use register or home`)
+  throw new Error(`No cattle BFF called "${bff}": use register, death or home`)
 }
 
 // Saves a new random ID as {name}, e.g. for a user that doesn't exist yet
 Given(
   'a new ID is saved as {string} for the cattle {word} BFF',
   (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     name: string,
     bff: string
   ) => {
-    bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).saved[
-      name
-    ] = randomUUID()
+    const client = bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    )
+    client.saved[name] = randomUUID()
   }
 )
 
 When(
   'I send a {word} request to {string} on the cattle {word} BFF',
   async (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     method: string,
     path: string,
     bff: string
   ) => {
-    await bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).send(
-      method as HttpMethod,
-      path
-    )
+    await bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    ).send(method as HttpMethod, path)
   }
 )
 
@@ -61,62 +68,58 @@ When(
 When(
   'I send a {word} request to {string} on the cattle {word} BFF with:',
   async (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     method: string,
     path: string,
     bff: string,
     body: string
   ) => {
-    await bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).send(
-      method as HttpMethod,
-      path,
-      { body }
-    )
+    await bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    ).send(method as HttpMethod, path, { body })
   }
 )
 
 When(
   'I send a GET request to {string} on the cattle {word} BFF without the API key',
   async (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     path: string,
     bff: string
   ) => {
-    await bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).send(
-      'GET',
-      path,
-      { apiKey: 'missing' }
-    )
+    await bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    ).send('GET', path, { apiKey: 'missing' })
   }
 )
 
 When(
   'I send a GET request to {string} on the cattle {word} BFF with an invalid API key',
   async (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     path: string,
     bff: string
   ) => {
-    await bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).send(
-      'GET',
-      path,
-      { apiKey: 'invalid' }
-    )
+    await bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    ).send('GET', path, { apiKey: 'invalid' })
   }
 )
 
 When(
   'I send a GET request to {string} on the cattle {word} BFF without a request ID',
   async (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     path: string,
     bff: string
   ) => {
-    await bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).send(
-      'GET',
-      path,
-      { withRequestId: false }
-    )
+    await bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    ).send('GET', path, { withRequestId: false })
   }
 )
 
@@ -124,12 +127,12 @@ When(
 When(
   'I start a submission for {string} on the cattle {word} BFF',
   async (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     cph: string,
     bff: string
   ) => {
     const client = bffClient(
-      { cattleRegisterBffClient, cattleHomeBffClient },
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
       bff
     )
     await client.send('GET', `/submission/${cph}/start`)
@@ -142,14 +145,14 @@ When(
 When(
   'I save animal {string} to the submission for {string} on the cattle {word} BFF with:',
   async (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     animalId: string,
     cph: string,
     bff: string,
     body: string
   ) => {
     const client = bffClient(
-      { cattleRegisterBffClient, cattleHomeBffClient },
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
       bff
     )
     const path = `/submission/${cph}/{submissionId}/${animalId}`
@@ -162,12 +165,15 @@ When(
 Then(
   'the cattle {word} BFF responds with status {int}',
   (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     bff: string,
     status: number
   ) => {
     expect(
-      bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).status
+      bffClient(
+        { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+        bff
+      ).status
     ).toBe(status)
   }
 )
@@ -175,12 +181,15 @@ Then(
 Then(
   'the cattle {word} BFF response contains {string}',
   (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     bff: string,
     text: string
   ) => {
     expect(
-      bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).body
+      bffClient(
+        { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+        bff
+      ).body
     ).toContain(text)
   }
 )
@@ -188,12 +197,15 @@ Then(
 Then(
   'the cattle {word} BFF response does not contain {string}',
   (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     bff: string,
     text: string
   ) => {
     expect(
-      bffClient({ cattleRegisterBffClient, cattleHomeBffClient }, bff).body
+      bffClient(
+        { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+        bff
+      ).body
     ).not.toContain(text)
   }
 )
@@ -203,13 +215,13 @@ Then(
 Then(
   'the cattle {word} BFF response field {string} is {string}',
   (
-    { cattleRegisterBffClient, cattleHomeBffClient },
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
     bff: string,
     field: string,
     expected: string
   ) => {
     const client = bffClient(
-      { cattleRegisterBffClient, cattleHomeBffClient },
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
       bff
     )
     expect(String(client.field(field))).toBe(client.fillSavedValues(expected))
