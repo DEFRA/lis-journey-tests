@@ -14,7 +14,7 @@ export class LisFrontOfficeRegisterNewCattleBirthPage extends BasePage {
     })
     // The table is named by its visually hidden caption
     this.animalsTable = page.getByRole('table', {
-      name: 'Animals in this registration'
+      name: 'Cattle births to register'
     })
     const addMoreAnimals = page.getByRole('group', { name: 'Add more animals' })
     this.yesRadio = addMoreAnimals.getByRole('radio', { name: 'Yes' })
