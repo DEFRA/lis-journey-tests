@@ -7,17 +7,32 @@ import {
   cattleRegisterBff
 } from '../../features/support/api/cattle.api.client'
 
-// The single CPH front office user registers births and reports deaths on this holding
-const holding = '22/001/0001'
+// Each @cattlebirth and @cattledeath feature runs on its own holding, named by a feature tag
+// such as @holding-22-005-0005 (for 22/005/0005)
+const holdingTagPrefix = '@holding-'
 
-// A holding has one draft at a time for each journey: one birth registration, which every
-// @cattlebirth scenario shares, and one death report, which every @cattledeath scenario shares.
-// Each journey has its own BFF, which keeps its own drafts.
-// Before each scenario, the animals left in its journey's draft by earlier scenarios or failed
-// runs are removed through that BFF, so every scenario starts with an empty draft.
-// Each journey's features run one at a time (see the cattle-birth and cattle-death projects in
-// playwright.config.ts), so this can't clear a draft another scenario is still using
-async function clearDraft(bff: CattleServiceClient, service: CattleService) {
+// A holding has one draft at a time for each journey: one birth registration and one death
+// report, each kept by that journey's own BFF. Every scenario in a feature shares its holding's
+// draft. Before each scenario, the animals left in the draft by earlier scenarios or failed runs
+// are removed through the journey's BFF, so every scenario starts with an empty draft.
+// A feature's scenarios run one at a time (see the cattle-birth and cattle-death projects in
+// playwright.config.ts) and no two features of a journey share a holding, so this can't clear
+// a draft another scenario is still using
+function holdingOf(tags: string[], journeyTag: string) {
+  const holdingTag = tags.find((tag) => tag.startsWith(holdingTagPrefix))
+  if (!holdingTag) {
+    throw new Error(
+      `Every ${journeyTag} feature needs a tag naming its holding, e.g. @holding-22-005-0005`
+    )
+  }
+  return holdingTag.slice(holdingTagPrefix.length).replaceAll('-', '/')
+}
+
+async function clearDraft(
+  bff: CattleServiceClient,
+  service: CattleService,
+  holding: string
+) {
   // Without the BFF key (e.g. on CDP until it is added to the suite secrets) nothing is cleared
   if (!service.apiKey) {
     console.log(
@@ -47,10 +62,18 @@ async function clearDraft(bff: CattleServiceClient, service: CattleService) {
   await removals
 }
 
-Before({ tags: '@cattlebirth' }, async ({ cattleRegisterBffClient }) => {
-  await clearDraft(cattleRegisterBffClient, cattleRegisterBff)
+Before({ tags: '@cattlebirth' }, async ({ cattleRegisterBffClient, $tags }) => {
+  await clearDraft(
+    cattleRegisterBffClient,
+    cattleRegisterBff,
+    holdingOf($tags, '@cattlebirth')
+  )
 })
 
-Before({ tags: '@cattledeath' }, async ({ cattleDeathBffClient }) => {
-  await clearDraft(cattleDeathBffClient, cattleDeathBff)
+Before({ tags: '@cattledeath' }, async ({ cattleDeathBffClient, $tags }) => {
+  await clearDraft(
+    cattleDeathBffClient,
+    cattleDeathBff,
+    holdingOf($tags, '@cattledeath')
+  )
 })

@@ -1,5 +1,8 @@
-@ui @frontoffice @dev @cattledeath @cattledeathpositive
+@ui @frontoffice @dev @cattledeath @cattledeathpositive @holding-22-001-0001
 Feature: Cattle - Report a Cattle Death - Positive scenarios
+
+    # Runs on 22/001/0001, the single holding user's holding, as its scenarios need a herd with
+    # several animals. The @holding tag tells the hook which draft to clear
 
     Background: Sign in to the MVP and start Register a cattle birth
         Given I am authenticated as a front office user with a single CPH holding
@@ -604,6 +607,20 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
             | case            | searchTerm | suggestion     |
             | breed code      | LIM        | Limousin (LIM) |
             | first 3 letters | Lim        | Limousin (LIM) |
+
+    # Only living animals still on the holding are offered, so a death can't be reported for an animal
+    # already recorded as dead or one that has left. In lis-fake-service, 22/001/0001 has UK300000000001
+    # (died 1 Jan 2026) and UK300000000025 and UK300000000026 (moved off 1 Jun 2026)
+    Scenario Outline: Registered Animal details - Animal ear tag number - an animal <case> is not suggested - '<earTag>'
+        When I select "Yes" to is the animal registered
+        When I search for "<earTag>" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows No results found
+
+        Examples:
+            | case                     | earTag         |
+            | already recorded as dead | UK300000000001 |
+            | moved off the holding    | UK300000000025 |
+            | moved off the holding    | UK300000000026 |
 
     # An animal already in the death report is removed from the lookup, so its death can't be reported twice
     Scenario: Registered Animal details - Add another animal - an animal already added is not suggested

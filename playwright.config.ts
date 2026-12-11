@@ -116,22 +116,44 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      grepInvert: /@cattlebirth|@cattledeath/
+      grepInvert: /@cattlebirth|@cattlemovement|@cattledeath/
     },
-    // The register a cattle birth scenarios all share one draft on the same holding, and so do
-    // the report a cattle death scenarios. A hook clears the draft before each scenario
-    // (cattle.drafts.hooks.ts). One worker per journey runs its scenarios one at a time,
-    // while everything else still runs in parallel
+    // Each register a cattle birth and report a cattle death feature has its own holding (its
+    // @holding tag), and its scenarios share that holding's one draft for the journey, which a hook
+    // clears before each scenario (cattle.drafts.hooks.ts). So a feature's scenarios run one at a
+    // time, in one worker, while features on different holdings run in parallel
     {
       name: 'chromium-cattle-birth',
       use: { ...devices['Desktop Chrome'] },
       grep: /@cattlebirth/,
+      fullyParallel: false,
+      workers: 3
+    },
+    // The report a cattle movement scenarios share one draft on 22/001/0001, which the steps
+    // clear in the browser (see cattle.report.a.movement.steps.ts), so they run one at a time
+    // in one worker, while everything else still runs in parallel
+    {
+      name: 'chromium-cattle-movement',
+      use: { ...devices['Desktop Chrome'] },
+      grep: /@cattlemovement/,
       workers: 1
     },
+    // Death has two holdings with both a registered animal and unregistered ear tags (the death
+    // BFF's list in lis-dev): 22/001/0001 and 22/002/0002. Two death features share 22/002/0002, so
+    // each holding has its own one-worker project: a holding's features run one after the other,
+    // and the two holdings run in parallel
     {
       name: 'chromium-cattle-death',
       use: { ...devices['Desktop Chrome'] },
       grep: /@cattledeath/,
+      grepInvert: /@holding-22-002-0002/,
+      workers: 1
+    },
+    {
+      name: 'chromium-cattle-death-22-002',
+      use: { ...devices['Desktop Chrome'] },
+      grep: /@cattledeath/,
+      grepInvert: /@holding-22-001-0001/,
       workers: 1
     }
 

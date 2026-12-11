@@ -1,8 +1,17 @@
-@ui @frontoffice @dev @cattledeath @cattledeathnegative
+@ui @frontoffice @dev @cattledeath @cattledeathnegative @holding-22-002-0002
 Feature: Cattle - Report a Cattle Death - Validation
 
+    # Runs on 22/002/0002, one of the multiple holdings user's holdings, so it has its own death
+    # report draft and runs alongside the positive feature (22/001/0001). The @holding tag tells the
+    # hook which draft to clear: keep it the same as the holding opened in the Background.
+    # The holding's only animal is UK200000000013 (registered). Its unregistered ear tags are
+    # UK324787100001-010, from the death BFF's UnallocatedEarTag__Data setting in lis-dev.
+    # It shares the holding with the other death feature on it, so they run one after the other
+    # (the chromium-cattle-death-22-002 project in playwright.config.ts)
+
     Background: Sign in to the MVP and start Register a cattle birth
-        Given I am authenticated as a front office user with a single CPH holding
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/002/0002" CPH number link
         When I select Report a cattle death
 
     Scenario: Is the animal registered on your holding - Error shown when no option is selected
@@ -34,11 +43,11 @@ Feature: Cattle - Report a Cattle Death - Validation
 
         Examples:
             | case                      | earTag         | dod        | error                                                     |
-            | date of death in future   | UK200000000001 | 1/1/2099   | The date of death cannot be in the future                 |
-            | date of death is tomorrow | UK200000000001 | tomorrow   | The date of death cannot be in the future                 |
-            | US style date of death    | UK200000000001 | 12/20/2025 | Date of death must be a real date, for example 01/05/2026 |
-            | Non leap year             | UK200000000001 | 29/02/2023 | Date of death must be a real date, for example 01/05/2026 |
-            | invalid date of death     | UK200000000001 | ABCDEFG    | Date of death must be a real date, for example 01/05/2026 |
+            | date of death in future   | UK200000000013 | 1/1/2099   | Date of death needs to be in the past                     |
+            | date of death is tomorrow | UK200000000013 | tomorrow   | Date of death needs to be in the past                     |
+            | US style date of death    | UK200000000013 | 12/20/2025 | Date of death must be a real date, for example 01/05/2026 |
+            | Non leap year             | UK200000000013 | 29/02/2023 | Date of death must be a real date, for example 01/05/2026 |
+            | invalid date of death     | UK200000000013 | ABCDEFG    | Date of death must be a real date, for example 01/05/2026 |
 
     # UK123456301551 is not registered to this holding in the MVP test data.
     # On hold (@fixme): AC6 is struck out until the BA and PO agree how to signpost keepers for a
@@ -49,15 +58,6 @@ Feature: Cattle - Report a Cattle Death - Validation
         When I submit tag "UK123456301551" and date of death "01/01/2026"
         Then I should see the error "This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS"
         And the "Animal ear tag number" field shows the error "This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS"
-
-    # There is no animal already recorded as dead in the MVP test data, so remove @fixme when there is.
-    # UK000000000000 is a placeholder: replace it with that animal's ear tag
-    @fixme
-    Scenario: Registered Animal details - Animal ear tag number - animal already recorded as dead
-        When I select "Yes" to is the animal registered
-        When I submit tag "UK000000000000" and date of death "01/01/2026"
-        Then I should see the error "A death has already been reported for this animal"
-        And the "Animal ear tag number" field shows the error "A death has already been reported for this animal"
 
     Scenario: Registered Animal details page - Max length validation
         When I select "Yes" to is the animal registered
@@ -71,11 +71,11 @@ Feature: Cattle - Report a Cattle Death - Validation
         When I select "No" to is the animal registered
         And I continue from the "Animal details" page
         Then I should see the errors:
-            | Enter the animal ear tag number you are reporting                                        |
-            | Enter the date the animal was born                                                       |
-            | Enter the date the animal died                                                           |
-            | Select if the animal is male or female                                                   |
-            | Start entering the animal breed or breed code into the text box and select from the list |
+            | Enter the animal ear tag number you are reporting                                                            |
+            | Enter the date the animal was born                                                                           |
+            | Enter the date the animal died                                                                               |
+            | Select if the animal is male or female                                                                       |
+            | Enter the animal breed or breed code into the text box and select the correct one from the suggested options |
         And the error summary has focus
 
     Scenario Outline: Unregistered Animal details - <field> - <case> - no results found
@@ -95,12 +95,12 @@ Feature: Cattle - Report a Cattle Death - Validation
 
         Examples:
             | case                      | earTag         | dob        | dod        | sex    | breed          | error                                                     |
-            | date of death in future   | UK324537100001 | 01/01/2025 | 1/1/2099   | Female | Limousin (LIM) | The date of death cannot be in the future                 |
-            | date of death is tomorrow | UK324537100001 | 01/01/2025 | tomorrow   | Female | Limousin (LIM) | The date of death cannot be in the future                 |
-            | US style date of death    | UK324537100001 | 01/01/2025 | 12/20/2025 | Female | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
-            | Non leap year             | UK324537100001 | 01/01/2025 | 29/02/2026 | Female | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
-            | Death before birth date   | UK324537100001 | 01/01/2025 | 22/02/2023 | Female | Limousin (LIM) | Date of death cannot be before the date of birth          |
-            | invalid date of death     | UK324537100001 | 01/01/2025 | ABCDEFG    | Male   | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
+            | date of death in future   | UK324787100001 | 01/01/2025 | 1/1/2099   | Female | Limousin (LIM) | Date of death needs to be in the past                     |
+            | date of death is tomorrow | UK324787100001 | 01/01/2025 | tomorrow   | Female | Limousin (LIM) | Date of death needs to be in the past                     |
+            | US style date of death    | UK324787100001 | 01/01/2025 | 12/20/2025 | Female | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
+            | Non leap year             | UK324787100001 | 01/01/2025 | 29/02/2026 | Female | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
+            | Death before birth date   | UK324787100001 | 01/01/2025 | 22/02/2023 | Female | Limousin (LIM) | Date of death cannot be before the date of birth          |
+            | invalid date of death     | UK324787100001 | 01/01/2025 | ABCDEFG    | Male   | Limousin (LIM) | Date of death must be a real date, for example 01/05/2026 |
 
     # Checks only the Date of birth error, as a future birth date may also trigger the date of death error
     Scenario Outline: Unregistered Animal details - Date Of Birth errors - <case>
@@ -110,11 +110,11 @@ Feature: Cattle - Report a Cattle Death - Validation
 
         Examples:
             | case                      | earTag         | dob        | dod   | sex    | breed          | error                                                     |
-            | date of birth in future   | UK324537100001 | 1/1/2099   | today | Female | Limousin (LIM) | Date of birth must be in the past                         |
-            | date of birth is tomorrow | UK324537100001 | tomorrow   | today | Female | Limousin (LIM) | Date of birth must be in the past                         |
-            | US style date of birth    | UK324537100001 | 12/20/2025 | today | Female | Limousin (LIM) | Date of birth must be a real date, for example 01/05/2026 |
-            | Non leap year             | UK324537100001 | 29/02/2023 | today | Female | Limousin (LIM) | Date of birth must be a real date, for example 01/05/2026 |
-            | invalid date of birth     | UK324537100001 | ABCDEFG    | today | Female | Limousin (LIM) | Date of birth must be a real date, for example 01/05/2026 |
+            | date of birth in future   | UK324787100001 | 1/1/2099   | today | Female | Limousin (LIM) | Date of birth must be in the past                         |
+            | date of birth is tomorrow | UK324787100001 | tomorrow   | today | Female | Limousin (LIM) | Date of birth must be in the past                         |
+            | US style date of birth    | UK324787100001 | 12/20/2025 | today | Female | Limousin (LIM) | Date of birth must be a real date, for example 01/05/2026 |
+            | Non leap year             | UK324787100001 | 29/02/2023 | today | Female | Limousin (LIM) | Date of birth must be a real date, for example 01/05/2026 |
+            | invalid date of birth     | UK324787100001 | ABCDEFG    | today | Female | Limousin (LIM) | Date of birth must be a real date, for example 01/05/2026 |
 
     Scenario Outline: Unregistered Animal details - Breed - <case> - no results found
         When I select "No" to is the animal registered
@@ -148,7 +148,7 @@ Feature: Cattle - Report a Cattle Death - Validation
     Scenario: Now send your cattle death report - Error shown when the death report service fails
         Given the cattle death report service is failing
         When I select "Yes" to is the animal registered
-        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        When I submit tag "UK200000000013" and date of death "01/01/2026"
         And I continue from the "Check animal details" page
         And I submit "No" for add more animals for deaths
         And I send my cattle death report
@@ -156,7 +156,7 @@ Feature: Cattle - Report a Cattle Death - Validation
 
     Scenario: Report cattle deaths - Error shown when add more deaths is not answered
         When I select "Yes" to is the animal registered
-        When I submit tag "UK200000000001" and date of death "01/01/2026"
+        When I submit tag "UK200000000013" and date of death "01/01/2026"
         And I continue from the "Check animal details" page
         And I continue from the "Report cattle deaths" page
         Then I should see the errors:
@@ -219,11 +219,11 @@ Feature: Cattle - Report a Cattle Death - Validation
         And I search for "001" in the "Animal ear tag number" field
         And I continue from the "Animal details" page
         Then I should see the errors:
-            | Enter the animal ear tag number you are reporting                                        |
-            | Enter the date the animal was born                                                       |
-            | Enter the date the animal died                                                           |
-            | Select if the animal is male or female                                                   |
-            | Start entering the animal breed or breed code into the text box and select from the list |
+            | Enter the animal ear tag number you are reporting                                                            |
+            | Enter the date the animal was born                                                                           |
+            | Enter the date the animal died                                                                               |
+            | Select if the animal is male or female                                                                       |
+            | Enter the animal breed or breed code into the text box and select the correct one from the suggested options |
 
     # A typed breed is matched on submit. One that matches no breed gets this error
     Scenario: Unregistered Animal details - Breed - typed breed that doesn't match any breed - error

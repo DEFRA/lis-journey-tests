@@ -1,8 +1,17 @@
-@ui @frontoffice @dev  @cattlebirth @cattlebirthnegative
+@ui @frontoffice @dev  @cattlebirth @cattlebirthnegative @holding-22-005-0005
 Feature: Cattle - Register a Cattle Birth - Validation
 
+    # Runs on 22/005/0005, one of the multiple holdings user's holdings, so it has its own draft
+    # and runs alongside the other birth features. The @holding tag tells the hook which draft
+    # to clear: keep it the same as the holding opened in the Background.
+    # The holding's only cow, UK200000000016, is the dam (genetic and surrogate).
+    # Each scenario, and each Examples row, has its own calf ear tags from this feature's block,
+    # UK324790100001-099, seeded on 22/005/0005 by bin/seed-local-eartags.sql.
+    # Give a new scenario the next unused tag in the block (the highest used is UK324790100024)
+
     Background: Sign in to the MVP and start Register a cattle birth
-        Given I am authenticated as a front office user with a single CPH holding
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/005/0005" CPH number link
         And I select Register a cattle birth
 
     @LREG-781
@@ -24,12 +33,12 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
         Examples:
             | case                      | earTag         | dob         | sex    | breed           | error                                                     |
-            | date of birth in future   | UK324537100001 | 1/1/2099    | Female | Danish Red (DR) | Date of birth must be today or in the past                |
-            | date of birth is tomorrow | UK324537100001 | tomorrow    | Female | Danish Red (DR) | Date of birth must be today or in the past                |
-            | invalid date of birth     | UK324537100001 | ABCDEFG     | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
-            | US style date of birth    | UK324537100001 | 12/20/2025  | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
-            | Non leap year             | UK324537100001 | 29/02/2023  | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
-            | year has too many digits  | UK324537100001 | 01/05/20260 | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
+            | date of birth in future   | UK324790100001 | 1/1/2099    | Female | Danish Red (DR) | Date of birth must be today or in the past                |
+            | date of birth is tomorrow | UK324790100017 | tomorrow    | Female | Danish Red (DR) | Date of birth must be today or in the past                |
+            | invalid date of birth     | UK324790100018 | ABCDEFG     | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
+            | US style date of birth    | UK324790100019 | 12/20/2025  | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
+            | Non leap year             | UK324790100020 | 29/02/2023  | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
+            | year has too many digits  | UK324790100021 | 01/05/20260 | Female | Danish Red (DR) | Date of birth must be a real date, for example 01/05/2026 |
 
     @LREG-781
     Scenario Outline: Calf Details - Max length errors - <field>
@@ -58,6 +67,8 @@ Feature: Cattle - Register a Cattle Birth - Validation
         Then the "Date of birth" field shows the error "Date of birth must be a real date, for example 01/05/2026"
 
     @LREG-781
+    # Only the holding's unallocated (new) ear tags are offered for a calf: not cancelled, used or
+    # dead ones (seeded on 22/005/0005), nor one issued to another holding (UK324537100001 is 22/001/0001's)
     Scenario Outline: Calf Details - <field> - <case> - no results found
         When I search for "<value>" in the "<field>" field
         Then the "<field>" field shows No results found
@@ -66,17 +77,21 @@ Feature: Cattle - Register a Cattle Birth - Validation
             | field                 | case                          | value          |
             | Animal ear tag number | invalid format                | £$%^&&         |
             | Animal ear tag number | valid format but doesnt exist | UK000000000000 |
+            | Animal ear tag number | cancelled ear tag             | UK324790190001 |
+            | Animal ear tag number | used ear tag                  | UK324790190002 |
+            | Animal ear tag number | dead ear tag                  | UK324790190003 |
+            | Animal ear tag number | ear tag of another holding    | UK324537100001 |
             | Breed                 | invalid format                | £$%^&&         |
             | Breed                 | valid format but doesnt exist | Test (TEST)    |
 
     @LREG-781
     Scenario: Calf Details - Date of birth more than 27 days in the past - late registration error
-        When I enter calf details with "UK324537100001", "28 days ago", "Female", and "Danish Red (DR)"
+        When I enter calf details with "UK324790100002", "28 days ago", "Female", and "Danish Red (DR)"
         Then I should see the error "Date of birth is over the 27-day deadline to report a calf birth. Check the date, or select Continue to register the birth anyway."
 
     @LREG-782
     Scenario: Dam Details - Empty field errors
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100003", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         # Temporary: remove when tests can create their own test users/sessions
         And I clear the dam details
         When I continue from the "Dam details" page
@@ -86,7 +101,7 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
     @LREG-783
     Scenario: Genetic Dam Details - Empty field errors
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100004", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         And I clear the genetic dam details
         When I continue from the "Genetic dam details" page
@@ -95,7 +110,7 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
     @LREG-783
     Scenario: Genetic Dam Details - Max length errors
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100005", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         When I enter 255 characters into the "Animal ear tag number" field
         And I continue from the "Genetic dam details" page
@@ -103,19 +118,19 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
     @LREG-783
     Scenario Outline: Genetic Dam Details - Animal ear tag number - <case> - no results found
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         When I search for "<value>" in the "Animal ear tag number" field
         Then the "Animal ear tag number" field shows No results found
 
         Examples:
-            | case                          | value          |
-            | invalid format                | £$%^&&         |
-            | valid format but doesnt exist | UK000000000000 |
+            | calfTag        | case                          | value          |
+            | UK324790100006 | invalid format                | £$%^&&         |
+            | UK324790100022 | valid format but doesnt exist | UK000000000000 |
 
     @LREG-784
     Scenario: Surrogate Dam Details - Empty field errors
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100007", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
         And I clear the surrogate dam details
         When I continue from the "Genetic and surrogate dam details" page
@@ -124,7 +139,7 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
     @LREG-784
     Scenario: Surrogate Dam Details - Max length errors
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100008", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
         When I enter 255 characters into the "Genetic dam ear tag number (optional)" field
         When I enter 255 characters into the "Surrogate dam ear tag number" field
@@ -134,15 +149,15 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
     @LREG-784
     Scenario Outline: Surrogate Dam Details - <field> - <case> - no results found
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
         When I search for "<value>" in the "<field>" field
         Then the "<field>" field shows No results found
 
         Examples:
-            | field                        | case                          | value          |
-            | Surrogate dam ear tag number | invalid format                | £$%^&&         |
-            | Surrogate dam ear tag number | valid format but doesnt exist | UK000000000000 |
+            | calfTag        | field                        | case                          | value          |
+            | UK324790100009 | Surrogate dam ear tag number | invalid format                | £$%^&&         |
+            | UK324790100023 | Surrogate dam ear tag number | valid format but doesnt exist | UK000000000000 |
 
     # Ear tag lookups are mandatory: typing part of an ear tag without picking a suggestion
     # shows an "on this holding" error, which differs from the empty field one. Calf details asks
@@ -165,9 +180,9 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
     @LREG-783
     Scenario: Genetic Dam Details - Animal ear tag number - typed but no suggestion picked - error
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100010", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
-        When I search for "007" in the "Animal ear tag number" field
+        When I search for "016" in the "Animal ear tag number" field
         And I continue from the "Genetic dam details" page
         Then the "Animal ear tag number" field shows the error "Enter the ear tag number of a dam on this holding"
 
@@ -175,7 +190,7 @@ Feature: Cattle - Register a Cattle Birth - Validation
     # The genetic dam lookup only lists dams on the holding. The calf being registered isn't one,
     # so typing in its ear tag, or any ear tag not on the holding, is rejected
     Scenario Outline: Genetic Dam Details - <case> can't be used as the dam
-        And I submit valid calf details with "UK324537100002", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
         When I search for "<earTag>" in the "Animal ear tag number" field
         Then the "Animal ear tag number" field shows No results found
@@ -183,32 +198,32 @@ Feature: Cattle - Register a Cattle Birth - Validation
         Then the "Animal ear tag number" field shows the error "Enter the ear tag number of a dam on this holding"
 
         Examples:
-            | case                          | earTag         |
-            | the calf's own ear tag        | UK324537100002 |
-            | an ear tag not on the holding | UK000000000000 |
+            | calfTag        | case                          | earTag         |
+            | UK324790100011 | the calf's own ear tag        | UK324790100011 |
+            | UK324790100024 | an ear tag not on the holding | UK000000000000 |
 
     @LREG-784
     Scenario: Surrogate Dam Details - Surrogate dam ear tag number - typed but no suggestion picked - error
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100012", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
-        When I search for "023" in the "Surrogate dam ear tag number" field
+        When I search for "016" in the "Surrogate dam ear tag number" field
         And I continue from the "Genetic and surrogate dam details" page
         Then the "Surrogate dam ear tag number" field shows the error "Enter the ear tag number of a dam on this holding"
 
     @LREG-784
     # Uses a surrogate dam ear tag, as only cows on the holding can be picked from the surrogate dam lookup
     Scenario: Surrogate Dam Details - Entering the same ear tag for both genetic and surrogate dam
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100013", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via surrogate dam"
-        And I add a genetic dam ear tag number as "UK300000000023" and a surrogate dam ear tag number as "UK300000000023"
+        And I add a genetic dam ear tag number as "UK200000000016" and a surrogate dam ear tag number as "UK200000000016"
         Then I should see the error "The genetic dam and surrogate dam ear tag numbers cannot be the same"
 
     # Sire details have no validation yet. The BA says it will probably be added later,
     # so this is commented out until then. The error is made up: replace it with the real one
     # Scenario Outline: Sire Details - Sire ear tag number - <case> - error
-    #     And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+    #     And I submit valid calf details with "UK324790100014", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
     #     And I submit the dam details as "Calf born via genetic dam"
-    #     And I add the ear tag of the dam as "UK200000000007"
+    #     And I add the ear tag of the dam as "UK200000000016"
     #     When I add sire details with "<earTag>" and "Sire Name"
     #     Then I should see the error "Enter the sire ear tag number in the correct format"
     #     And the previously entered sire details are still populated:
@@ -224,9 +239,9 @@ Feature: Cattle - Register a Cattle Birth - Validation
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785 @LREG-787
     Scenario: Register new cattle birth - Empty field error
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100015", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
-        And I add the ear tag of the dam as "UK200000000007"
+        And I add the ear tag of the dam as "UK200000000016"
         And I add sire details with "UK200000000008" and "Sire Name"
         And I continue from the "Check calf details" page
         And I continue from the "Register new cattle births" page
@@ -236,9 +251,9 @@ Feature: Cattle - Register a Cattle Birth - Validation
     # Cancelling the only calf is the one way to reach the tracker with no calves in it
     @LREG-787
     Scenario: Register new cattle births - No with no calves added - error
-        And I submit valid calf details with "UK324537100001", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit valid calf details with "UK324790100016", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
         And I submit the dam details as "Calf born via genetic dam"
-        And I add the ear tag of the dam as "UK200000000007"
+        And I add the ear tag of the dam as "UK200000000016"
         And I add no sire details
         And I cancel the cattle birth registration
         And I select "Yes" on the cancellation confirmation page

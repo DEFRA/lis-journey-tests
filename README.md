@@ -142,7 +142,7 @@ The generated tests are under `.features-gen/` and are ignored by Git. The VS Co
 
 The test environment is configured via the `ENVIRONMENT` environment variable in `playwright.config.ts`. It is a shell environment variable, not a Playwright CLI option: `npx playwright test --ENV=dev` does not select dev.
 
-- `local` (default): Starts the `lis-dev` platform and runs against its local hostnames. Loads `.env.docker` for the lis-dev API addresses and public local-dev API keys, and seeds the local ear tags before the run. Use it for the API tests too.
+- `local` (default): Starts the `lis-dev` platform and runs against its local hostnames. Loads `.env.docker` for the lis-dev API addresses and public local-dev API keys, and seeds the local ear tags before the run. Use it for the API tests too: the `@localonly` tests only run here.
 - `docker`: Used by the journey-tests Docker container to run against the `lis-dev` platform on the shared Docker network. This is the mode used by the GitHub Actions journey-test workflow; it does not mean the deployed CDP dev environment.
 - `dev`: Loads `.env.dev` and uses the dev authentication flow to target CDP. The local `.env.dev` file supplies the Front Office URL and credentials; provide the Back Office URL there if needed.
 

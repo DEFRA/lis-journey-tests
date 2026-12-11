@@ -1,10 +1,19 @@
-@ui @frontoffice @dev @cattledeath @cattledeathpositive
+@ui @frontoffice @dev @cattledeath @cattledeathpositive @holding-22-002-0002
 Feature: Cattle - Report a Cattle Death - Date pickers
+
+    # Runs on 22/002/0002, one of the multiple holdings user's holdings, so it has its own death
+    # report draft and runs alongside the positive feature (22/001/0001). The @holding tag tells the
+    # hook which draft to clear: keep it the same as the holding opened in the Background.
+    # The holding's only animal is UK200000000013 (registered). Its unregistered ear tags are
+    # UK324787100001-010, from the death BFF's UnallocatedEarTag__Data setting in lis-dev.
+    # It shares the holding with the other death feature on it, so they run one after the other
+    # (the chromium-cattle-death-22-002 project in playwright.config.ts)
 
     # Registered animals (Yes) only have a Date of death field.
     # Unregistered animals (No) have both Date of birth and Date of death fields.
      Background: Sign in to the MVP and start Register a cattle birth
-        Given I am authenticated as a front office user with a single CPH holding
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/002/0002" CPH number link
         When I select Report a cattle death
 
     Scenario Outline: Select todays date from the <field> date picker - animal registered: <registered>
@@ -78,20 +87,20 @@ Feature: Cattle - Report a Cattle Death - Date pickers
 
     Scenario: Registered animal - date of death picked from the date picker - continues to Check animal details
         When I select "Yes" to is the animal registered
-        And I search for "UK200000000001" in the "Animal ear tag number" field
-        And I select "UK200000000001" from the "Animal ear tag number" field suggestions
+        And I search for "UK200000000013" in the "Animal ear tag number" field
+        And I select "UK200000000013" from the "Animal ear tag number" field suggestions
         And I select "today" from the "Date of death" date picker
         And I continue from the "Animal details" page
         Then I verify the Check animal details summary page has:
             | Field                        | Expected value   |
             | Animal registered on holding | Yes              |
-            | Animal ear tag number        | UK 200000 000001 |
+            | Animal ear tag number        | UK 200000 000013 |
             | Date of death                | today            |
 
     Scenario: Unregistered animal - dates picked from the date pickers - continues to Check animal details
         When I select "No" to is the animal registered
-        And I search for "UK324537100001" in the "Animal ear tag number" field
-        And I select "UK324537100001" from the "Animal ear tag number" field suggestions
+        And I search for "UK324787100001" in the "Animal ear tag number" field
+        And I select "UK324787100001" from the "Animal ear tag number" field suggestions
         And I select "40 days ago" from the "Date of birth" date picker
         And I select "today" from the "Date of death" date picker
         And I select the "Female" radio
@@ -101,7 +110,7 @@ Feature: Cattle - Report a Cattle Death - Date pickers
         Then I verify the Check animal details summary page has:
             | Field                        | Expected value   |
             | Animal registered on holding | No               |
-            | Animal ear tag number        | UK 324537 100001 |
+            | Animal ear tag number        | UK 324787 100001 |
             | Date of birth                | 40 days ago      |
             | Date of death                | today            |
             | Sex                          | Female           |
