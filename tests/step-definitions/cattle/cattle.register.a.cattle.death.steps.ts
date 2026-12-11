@@ -128,14 +128,14 @@ Then(
 )
 
 // Placeholder until the devs give us a way to make the death report service return a 5xx
-Given('the cattle death report service is failing', async () => {
+Given('the cattle death report service is failing', () => {
   throw new Error(
     'Not implemented: needs a dev way to force the death report service to fail'
   )
 })
 
 // Placeholder until we know how a keeper reaches an empty Report cattle deaths page
-Given('I am on an empty Report cattle deaths page', async () => {
+Given('I am on an empty Report cattle deaths page', () => {
   throw new Error(
     'Not implemented: no known way to reach an empty Report cattle deaths page'
   )
