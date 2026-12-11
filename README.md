@@ -142,7 +142,7 @@ The generated tests are under `.features-gen/` and are ignored by Git. The VS Co
 
 The test environment is configured via the `ENVIRONMENT` environment variable in `playwright.config.ts`. It is a shell environment variable, not a Playwright CLI option: `npx playwright test --ENV=dev` does not select dev.
 
-- `local` (default): Starts the `lis-dev` platform and runs against its local hostnames.
+- `local` (default): Starts the `lis-dev` platform and runs against its local hostnames. Loads `.env.docker` for the lis-dev API addresses and public local-dev API keys, and seeds the local ear tags before the run. Use it for the API tests too.
 - `docker`: Used by the journey-tests Docker container to run against the `lis-dev` platform on the shared Docker network. This is the mode used by the GitHub Actions journey-test workflow; it does not mean the deployed CDP dev environment.
 - `dev`: Loads `.env.dev` and uses the dev authentication flow to target CDP. The local `.env.dev` file supplies the Front Office URL and credentials; provide the Back Office URL there if needed.
 
@@ -360,6 +360,17 @@ Typical workflow:
 ./bin/platform.sh up
 npm run test
 ./bin/platform.sh down
+```
+
+lis-dev starts with no ear tags in the Cattle API database, so the register a cattle birth
+journey has no unallocated ear tags to pick. Every local run (`ENVIRONMENT=local`, the default)
+seeds the test ear tags and resets their statuses once lis-dev is up, through Playwright's global
+setup (`tests/global.setup.ts`). Runs against dev or CDP never seed. The tags and their statuses
+are listed at the top of `bin/seed-local-eartags.sql`. To seed them without running the tests,
+for example to try the journey by hand:
+
+```
+npm run seed:local-eartags
 ```
 
 ####GitHub Actions (CI)

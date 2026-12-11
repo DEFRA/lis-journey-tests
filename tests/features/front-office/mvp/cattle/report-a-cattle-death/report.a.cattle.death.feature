@@ -576,6 +576,24 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
             | Unregistered | No     | herd mark     | 324537100006   | UK324537100006 |
             | Unregistered | No     | full ear tag  | UK324537100006 | UK324537100006 |
 
+    # The ear tag lookups ignore spaces and letter case, like the cattle on holding search
+    Scenario Outline: <registered> Animal details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'
+        When I select "<answer>" to is the animal registered
+        When I search for "<searchTerm>" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests "<suggestion>"
+        And every suggestion in the "Animal ear tag number" field contains "<searchTerm>"
+
+        Examples:
+            | registered   | answer | searchTerm       | suggestion     |
+            | Registered   | Yes    | UK200000 000004  | UK200000000004 |
+            | Registered   | Yes    | UK 200000000004  | UK200000000004 |
+            | Registered   | Yes    | uk 200000 000004 | UK200000000004 |
+            | Registered   | Yes    | uk200000000004   | UK200000000004 |
+            | Unregistered | No     | UK324537 100006  | UK324537100006 |
+            | Unregistered | No     | UK 324537100006  | UK324537100006 |
+            | Unregistered | No     | uk 324537 100006 | UK324537100006 |
+            | Unregistered | No     | uk324537100006   | UK324537100006 |
+
     Scenario Outline: Unregistered Animal details - Breed - search using <case> '<searchTerm>' - matching breeds are suggested
         When I select "No" to is the animal registered
         When I search for "<searchTerm>" in the "Breed" field

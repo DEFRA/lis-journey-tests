@@ -9,7 +9,11 @@ const serverTimeout = 5 * 60 * 1000
 const ENV = process.env.ENVIRONMENT ?? 'local'
 const isLocal = ENV === 'local'
 
+// Local and docker runs both use the lis-dev stack, so they share .env.docker: its addresses and
+// the public local-dev API keys. Without them, local runs had no API keys for the API tests and
+// the birth draft hook
 const envFiles: Record<string, string> = {
+  local: '.env.docker',
   docker: '.env.docker',
   dev: '.env.dev'
 }
@@ -84,6 +88,8 @@ if (isGitHubActions || (isCDPEnvironment && !process.env.PROFILE)) {
 export default defineConfig({
   testDir,
   testIgnore,
+  /* Local runs only: seed the lis-dev database with test ear tags once lis-dev is up */
+  globalSetup: isLocal ? './tests/global.setup.ts' : undefined,
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
