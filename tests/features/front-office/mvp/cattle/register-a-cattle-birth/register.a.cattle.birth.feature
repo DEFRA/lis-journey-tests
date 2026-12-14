@@ -776,11 +776,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sex                   | Female            |
             | Breed                 | Irish Moiled (IM) |
 
-    # Defect LREG-1066: Back goes to Cattle on this holding, not the holding overview.
-    # Remove @fixme when LREG-1066 is fixed
     @LREG-781 @LREG-785 @LREG-1066
-    @fixme
-    # Nothing has been submitted, so there is no registration to go back to
     Scenario: Go back from Calf details before submitting it - returned to the holding overview
         When I select Back from the Calf details page
         Then I am returned to the holding overview page
