@@ -227,3 +227,26 @@ Then(
     expect(String(client.field(field))).toBe(client.fillSavedValues(expected))
   }
 )
+
+// Every item of a list in the response, e.g. "data", has the field given, e.g. "status" is "NEW".
+// Fails on an empty list, so a filter that returns nothing can't pass by mistake
+Then(
+  'every item in the cattle {word} BFF response field {string} has {string} equal to {string}',
+  (
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+    bff: string,
+    listField: string,
+    itemField: string,
+    expected: string
+  ) => {
+    const client = bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    )
+    const items = client.field(listField) as Record<string, unknown>[]
+    expect(items.length).toBeGreaterThan(0)
+    for (const item of items) {
+      expect(String(item[itemField])).toBe(expected)
+    }
+  }
+)
