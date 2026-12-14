@@ -5,7 +5,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # several cows to choose from. The @holding tag tells the hook which draft to clear.
     # Each scenario, and each Examples row, has its own calf ear tags from this feature's block,
     # UK324537110001-099, seeded on 22/001/0001 by bin/seed-local-eartags.sql.
-    # Give a new scenario the next unused tag in the block (the highest used is UK324537110074)
+    # Give a new scenario the next unused tag in the block (the highest used is UK324537110088)
 
     Background: Sign in to the MVP and start Register a cattle birth
         Given I am authenticated as a front office user with a single CPH holding
@@ -320,6 +320,8 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # Sending the report is not on the MVP until next sprint: uncomment these two steps then
     # Then I verify that "1 cattle birth registered"
 
+    # Also the twins case: both calves have the same dam and date of birth, and a calf born the
+    # same day as another of hers isn't counted against the 240-day calving rule
     @LREG-781 @LREG-782 @LREG-783 @LREG-785 @LREG-787
     Scenario: Register a cattle birth via genetic dam with sire details and add another animal
         And I submit valid calf details with "UK324537110014", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
@@ -948,6 +950,31 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | uk 324537 110065 | UK324537110065 |
             | uk324537110066   | UK324537110066 |
 
+    # The same for the EU import and pre-2000 ear tags seeded on 22/001/0001, typed the way
+    # they are printed on the tag. The pre-2000 tag has letters in the middle, unlike the others
+    @LREG-781
+    Scenario Outline: Calf Details - Animal ear tag number - <type> ear tag search ignores spaces and letter case - '<searchTerm>'
+        When I search for "<searchTerm>" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests "<suggestion>"
+        And every suggestion in the "Animal ear tag number" field contains "<searchTerm>"
+
+        Examples:
+            | type        | searchTerm      | suggestion     |
+            | EU import   | IE 123456789012 | IE123456789012 |
+            | EU import   | fr123456789012  | FR123456789012 |
+            | Pre-2000 UK | UK AB1234 00123 | UKAB123400123  |
+            | Pre-2000 UK | uk ab1234 00123 | UKAB123400123  |
+
+    # The lookup has no cap on its suggestions: every unallocated ear tag that matches is listed.
+    # "32453711" matches this feature's whole block, UK324537110001-099, and nothing else on the
+    # holding. The hook clears the draft first, so none of them is already in the registration
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - every matching ear tag is suggested, with no cap on the list
+        When I search for "32453711" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows 99 suggestions
+        And the "Animal ear tag number" field suggests "UK324537110001"
+        And the "Animal ear tag number" field suggests "UK324537110099"
+
     @LREG-783
     Scenario Outline: Genetic Dam Details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'
         And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
@@ -1013,23 +1040,23 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | UK324537110056 | EU import ear tag            | IE123456789012  | Sire Name |
             | UK324537110057 | Pre-2000 UK ear tag          | UK AB1234 00123 | Sire Name |
 
-    # Ear tag formats from the BA. The validation is in the next release, so remove @fixme then.
-    # The ear tags are the BA's examples: replace them with the test data given with the release.
+    # Ear tag formats from the BA:
     # - EU imports keep their original ear tag (non-EU imports are given new UK ear tags)
     # - Pre-June 2000 UK ear tags were alphanumeric, e.g. UK AB1234 00123. They aren't issued any
     #   more, but legacy ear tags are still in the systems and must be accepted
-    # Lookup fields need animals with these ear tags in the test data to select
-    @fixme
+    # The calf lookup offers the holding's unallocated ear tags, and bin/seed-local-eartags.sql
+    # seeds these four on 22/001/0001. They are stored, and suggested, without spaces
+    @LREG-781
     Scenario Outline: Calf Details - Animal ear tag number - <type> ear tag '<earTag>' is accepted
         When I submit valid calf details with "<earTag>", "today", "Female", and "Baltata Romaneasca (BRO)"
         Then I should see the heading "Dam details"
 
         Examples:
-            | type        | earTag          |
-            | EU import   | IE123456789012  |
-            | EU import   | FR123456789012  |
-            | EU import   | DE123456789012  |
-            | Pre-2000 UK | UK AB1234 00123 |
+            | type        | earTag         |
+            | EU import   | IE123456789012 |
+            | EU import   | FR123456789012 |
+            | EU import   | DE123456789012 |
+            | Pre-2000 UK | UKAB123400123  |
 
     # Same as above: waiting for the ear tag validation in the next release
     @fixme
@@ -1059,3 +1086,89 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | UK324537110048 | EU import   | IE123456789012  | FR123456789012 |
             | UK324537110061 | EU import   | DE123456789012  | IE123456789013 |
             | UK324537110062 | Pre-2000 UK | UK AB1234 00123 | IE123456789012 |
+
+    # Dam rules. The cow that calved (the genetic dam, or the surrogate dam for a calf born via
+    # one) must be a female on the holding, at least 15 months and at most 20 years old at the
+    # calf's birth. The animals are lis-fake-service fixtures on 22/001/0001, the only holding
+    # that has them:
+    #   UK300000000006 male                       UK300000000001 died 2026-01-01
+    #   UK300000000025 moved off 2026-06-01       UK300000000026 unknown sex, moved off 2026-06-01
+    #   UK300000000004 born 2026-06-01            UK300000000005 born 1990-01-01
+    # The register BFF leaves the first four out of the dam lookup, so they show No results found.
+    # UK300000000004 is under 15 months at a calf born 27 days ago until September 2027: pick a
+    # younger fixture then
+    @LREG-783
+    Scenario Outline: Genetic Dam Details - <case> can't be used as the dam - '<earTag>'
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via genetic dam"
+        When I search for "<earTag>" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows No results found
+        When I continue from the "Genetic dam details" page
+        Then the "Animal ear tag number" field shows the error "Enter the ear tag number of a dam on this holding"
+
+        Examples:
+            | calfTag        | case                                | earTag         |
+            | UK324537110075 | a male                              | UK300000000006 |
+            | UK324537110076 | a dead cow                          | UK300000000001 |
+            | UK324537110077 | a cow moved off the holding         | UK300000000025 |
+            | UK324537110078 | an animal of unknown sex, moved off | UK300000000026 |
+
+    @LREG-783
+    Scenario Outline: Genetic Dam Details - a dam <case> - error
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via genetic dam"
+        When I add the ear tag of the dam as "<earTag>"
+        Then the "Animal ear tag number" field shows the error "<error>"
+
+        Examples:
+            | calfTag        | case                | earTag         | error                                             |
+            | UK324537110079 | under 15 months old | UK300000000004 | The genetic dam appears to be under 15-months old |
+            | UK324537110080 | over 20 years old   | UK300000000005 | The genetic dam appears to be over 20 years old   |
+
+    @LREG-784
+    Scenario Outline: Surrogate Dam Details - <case> can't be used as the surrogate dam - '<earTag>'
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via surrogate dam"
+        When I search for "<earTag>" in the "Surrogate dam ear tag number" field
+        Then the "Surrogate dam ear tag number" field shows No results found
+        When I continue from the "Genetic and surrogate dam details" page
+        Then the "Surrogate dam ear tag number" field shows the error "Enter the ear tag number of a dam on this holding"
+
+        Examples:
+            | calfTag        | case                                | earTag         |
+            | UK324537110081 | a male                              | UK300000000006 |
+            | UK324537110082 | a dead cow                          | UK300000000001 |
+            | UK324537110083 | a cow moved off the holding         | UK300000000025 |
+            | UK324537110084 | an animal of unknown sex, moved off | UK300000000026 |
+
+    # The genetic dam of a calf born via a surrogate may be anywhere, so it isn't checked
+    @LREG-784
+    Scenario Outline: Surrogate Dam Details - a surrogate dam <case> - error
+        And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via surrogate dam"
+        When I add a genetic dam ear tag number as "UK000000000000" and a surrogate dam ear tag number as "<earTag>"
+        Then the "Surrogate dam ear tag number" field shows the error "<error>"
+
+        Examples:
+            | calfTag        | case                | earTag         | error                                              |
+            | UK324537110085 | under 15 months old | UK300000000004 | The dam appears to be under 15-months old          |
+            | UK324537110086 | over 20 years old   | UK300000000005 | The surrogate dam appears to be over 20 years old  |
+
+    # The dam must not have calved in the 240 days before this calf. The fixtures have calving
+    # dates (UK300000000002 calved 2026-05-01; UK300000000003 on the 1st of each month Jan to Apr
+    # 2026), but the register BFF doesn't pass them on yet (its "children" are always empty), so
+    # these are @fixme: remove it when the BFF fills them in. A calf born 01/06/2026 is a late
+    # registration, so Continue is selected again to go past the warning
+    @LREG-783
+    @fixme
+    Scenario Outline: Genetic Dam Details - a dam that <case> - error
+        And I submit valid calf details with "<calfTag>", "01/06/2026", "Female", and "Baltata Romaneasca (BRO)"
+        And I continue from the "Calf details" page
+        And I submit the dam details as "Calf born via genetic dam"
+        When I add the ear tag of the dam as "<earTag>"
+        Then the "Animal ear tag number" field shows the error "<error>"
+
+        Examples:
+            | calfTag        | case                                 | earTag         | error                                                                                 |
+            | UK324537110087 | calved in the past 240 days          | UK300000000002 | The dam appears to have given birth in the past 240 days.                             |
+            | UK324537110088 | had two calves in the past 240 days  | UK300000000003 | The dam appears to have given birth to two or more calves within the last 240 days. |

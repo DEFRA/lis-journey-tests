@@ -158,6 +158,64 @@ When(
   }
 )
 
+// Adds calves one after another, from the Calf details page to Register new cattle births,
+// answering Yes to add each one after the first. The ear tags count up from the first one in
+// its last three digits, e.g. UK324792100001, UK324792100002 and so on
+When(
+  'I add {int} calves born to genetic dam {string}, with ear tags from {string}',
+  async (
+    {
+      $testInfo,
+      lisFrontOfficeRegisterCalfDetailsPage,
+      lisFrontOfficeDamDetailsPage,
+      lisFrontOfficeGeneticDamDetailsPage,
+      lisFrontOfficeSireDetailsPage,
+      lisFrontOfficeCheckCalfDetailsPage,
+      lisFrontOfficeRegisterNewCattleBirthPage
+    },
+    count: number,
+    damEarTag: string,
+    firstEarTag: string
+  ) => {
+    // Each calf takes five pages, so the test gets 10 minutes rather than the usual 30 seconds
+    $testInfo.setTimeout(10 * 60_000)
+    const earTagStart = firstEarTag.slice(0, -3)
+    const firstNumber = Number(firstEarTag.slice(-3))
+
+    for (let index = 0; index < count; index++) {
+      if (index > 0) {
+        await expect(
+          lisFrontOfficeRegisterNewCattleBirthPage.heading
+        ).toBeVisible()
+        await lisFrontOfficeRegisterNewCattleBirthPage.submitAddMoreAnimals(
+          'Yes'
+        )
+      }
+      const earTag = `${earTagStart}${String(firstNumber + index).padStart(3, '0')}`
+
+      await expect(lisFrontOfficeRegisterCalfDetailsPage.heading).toBeVisible()
+      await lisFrontOfficeRegisterCalfDetailsPage.submitCalfDetails(
+        earTag,
+        resolveInputDate('27 days ago'),
+        'Female',
+        'Charolais (CH)'
+      )
+      await expect(lisFrontOfficeDamDetailsPage.heading).toBeVisible()
+      await lisFrontOfficeDamDetailsPage.submitDamDetails(
+        'Calf born via genetic dam'
+      )
+      await expect(lisFrontOfficeGeneticDamDetailsPage.heading).toBeVisible()
+      await lisFrontOfficeGeneticDamDetailsPage.submitAnimalEarTagNumber(
+        damEarTag
+      )
+      await expect(lisFrontOfficeSireDetailsPage.heading).toBeVisible()
+      await lisFrontOfficeSireDetailsPage.submitNoSireDetails()
+      await expect(lisFrontOfficeCheckCalfDetailsPage.heading).toBeVisible()
+      await lisFrontOfficeCheckCalfDetailsPage.continueButton.click()
+    }
+  }
+)
+
 When(
   'I send my cattle birth report',
   async ({ lisFrontOfficeSubmitCattleRegistrationPage }) => {

@@ -95,6 +95,13 @@ Then(
   }
 )
 
+Then(
+  'the {string} field shows {int} suggestions',
+  async ({ page }, label: string, count: number) => {
+    await expect(suggestionsFor(page, label)).toHaveCount(count)
+  }
+)
+
 // Waits for the list to load first, so an empty list can't pass by mistake
 Then(
   'the {string} field does not suggest {string}',

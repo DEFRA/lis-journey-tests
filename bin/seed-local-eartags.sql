@@ -21,8 +21,9 @@
 --   22/001/0001  UK324537110001-099  register.a.cattle.birth.feature
 --   22/005/0005  UK324790100001-099  register.a.cattle.birth.validation.feature
 --   22/006/0006  UK324791100001-099  register.a.cattle.birth.date.picker.feature (uses none yet)
--- A new birth feature takes a free holding below (22/002, 22/003, 22/004 or 22/007). Those are also
--- opened by the cattle on holding and error page tests, which is why 22/005 and 22/006 went first.
+--   22/007/0007  UK324792100001-099  register.a.cattle.birth.limit.feature (uses 001-050)
+-- A new birth feature takes a free holding below (22/002, 22/003 or 22/004). Those are also
+-- opened by the cattle on holding and error page tests, which is why 22/005 to 22/007 went first.
 --
 -- Holding 22/001/0001 (the single holding user, Oakfield Farmer: a herd of 35 with many cows):
 --   UK324537110001-099  NEW (register.a.cattle.birth.feature)
@@ -32,6 +33,7 @@
 --   UK324537100013      DEAD
 --   IE123456789012, FR123456789012, DE123456789012  NEW (EU imports)
 --   UKAB123400123       NEW (pre-2000 UK)
+--                       (the EU import and pre-2000 tags are calf tags in register.a.cattle.birth.feature)
 -- Holdings 22/002/0002 to 22/007/0007 (the multiple holdings user, Fairfield Farmer, CUST0002 in
 -- lis-fake-service). Each has one cow to be the dam. Tags use each holding's herd mark:
 --   22/002/0002  UK324787100001-099  NEW
@@ -41,7 +43,7 @@
 --                UK324790190001      CANCELLED, UK324790190002 USED, UK324790190003 DEAD
 --                                    (the validation feature checks they aren't offered for a calf)
 --   22/006/0006  UK324791100001-099  NEW (register.a.cattle.birth.date.picker.feature, dam UK200000000017)
---   22/007/0007  UK324792100001-099  NEW
+--   22/007/0007  UK324792100001-099  NEW (register.a.cattle.birth.limit.feature, dam UK200000000018)
 -- Holding 03/202/0021 (register BFF API tests):
 --   UK324798100001-10  NEW
 -- Holding 22/099/0099 ("Empty Holding", no keeper: only the ear tag API tests use it,
