@@ -1016,6 +1016,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         When I search for "32453711" in the "Animal ear tag number" field
         Then the "Animal ear tag number" field shows 99 suggestions
         And the "Animal ear tag number" field suggests "UK324537110001"
+        And the "Animal ear tag number" field suggests "UK324537110099"
 
     # Real ear tag stock mixes states in one range. UK324537200001-012 on 22/001/0001 has NEW tags
     # between used, cancelled and dead ones (see bin/seed-local-eartags.sql), so a search over the
@@ -1033,7 +1034,6 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And the "Animal ear tag number" field does not suggest "UK324537200002"
         And the "Animal ear tag number" field does not suggest "UK324537200004"
         And the "Animal ear tag number" field does not suggest "UK324537200006"
-        And the "Animal ear tag number" field suggests "UK324537110099"
 
     @LREG-783
     Scenario Outline: Genetic Dam Details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'
