@@ -2,6 +2,7 @@ import { expect } from 'playwright/test'
 import { Given, Then, When } from '../../fixtures/test.fixture'
 import { DataTable } from 'playwright-bdd'
 import { resolveDisplayDate, resolveInputDate } from '../../utils/dates'
+import { runInOrder } from '../../utils/run.in.order'
 
 Given('I log into the herokuapp mvp', async ({ page }) => {
   const password = process.env.LIS_HEROKUAPP_PASSWORD
@@ -182,7 +183,7 @@ When(
     const earTagStart = firstEarTag.slice(0, -3)
     const firstNumber = Number(firstEarTag.slice(-3))
 
-    for (let index = 0; index < count; index++) {
+    await runInOrder(Array.from({ length: count }), async (_, index) => {
       if (index > 0) {
         await expect(
           lisFrontOfficeRegisterNewCattleBirthPage.heading
@@ -212,7 +213,7 @@ When(
       await lisFrontOfficeSireDetailsPage.submitNoSireDetails()
       await expect(lisFrontOfficeCheckCalfDetailsPage.heading).toBeVisible()
       await lisFrontOfficeCheckCalfDetailsPage.continueButton.click()
-    }
+    })
   }
 )
 

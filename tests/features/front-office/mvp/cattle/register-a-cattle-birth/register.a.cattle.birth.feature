@@ -5,7 +5,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # several cows to choose from. The @holding tag tells the hook which draft to clear.
     # Each scenario, and each Examples row, has its own calf ear tags from this feature's block,
     # UK324537110001-099, seeded on 22/001/0001 by bin/seed-local-eartags.sql.
-    # Give a new scenario the next unused tag in the block (the highest used is UK324537110088)
+    # Give a new scenario the next unused tag in the block (the highest used is UK324537110093)
 
     Background: Sign in to the MVP and start Register a cattle birth
         Given I am authenticated as a front office user with a single CPH holding
@@ -383,6 +383,53 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I continue from the "Check calf details" page
         And I verify birth tag number "UK 324537 110016" is "Ready to send"
         And I verify birth tag number "UK 324537 110017" is "Ready to send"
+
+    # Real registrations mix finished and unfinished calves. Calf 2 stops after Calf details,
+    # between two finished calves, so the list shows each calf's own status
+    @LREG-787
+    Scenario: Register new cattle births - Ready and incomplete calves in one registration - each calf shows its own status
+        And I submit valid calf details with "UK324537110089", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000007"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "Yes" for add more animals for births
+        And I submit valid calf details with "UK324537110090", "27 days ago", "Male", and "Charolais (CH)"
+        And I select Back from the Dam type page
+        And I select Back from the Calf details page
+        And I submit "Yes" for add more animals for births
+        And I submit valid calf details with "UK324537110091", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000007"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        Then I verify birth tag number "UK 324537 110089" is "Ready to send"
+        And I verify birth tag number "UK 324537 110090" is "Incomplete"
+        And I verify birth tag number "UK 324537 110091" is "Ready to send"
+
+    # Selecting an incomplete calf goes on to its first page left to answer (Dam details here).
+    # Once it is finished, every calf is ready and the registration can go on to be sent
+    @LREG-787
+    Scenario: Register new cattle births - Finishing an incomplete calf from the list - it is ready to send
+        And I submit valid calf details with "UK324537110092", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000007"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "Yes" for add more animals for births
+        And I submit valid calf details with "UK324537110093", "27 days ago", "Male", and "Charolais (CH)"
+        And I select Back from the Dam type page
+        And I select Back from the Calf details page
+        And I verify birth tag number "UK 324537 110093" is "Incomplete"
+        When I click on the "UK 324537 110093" ear tag link
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000007"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        Then I verify birth tag number "UK 324537 110092" is "Ready to send"
+        And I verify birth tag number "UK 324537 110093" is "Ready to send"
+        When I submit "No" for add more animals for births
+        Then I should see the heading "Now send your cattle birth registration"
 
     # Cancel draft button not functional
     @fixme
@@ -969,6 +1016,23 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         When I search for "32453711" in the "Animal ear tag number" field
         Then the "Animal ear tag number" field shows 99 suggestions
         And the "Animal ear tag number" field suggests "UK324537110001"
+
+    # Real ear tag stock mixes states in one range. UK324537200001-012 on 22/001/0001 has NEW tags
+    # between used, cancelled and dead ones (see bin/seed-local-eartags.sql), so a search over the
+    # range offers only the 6 NEW ones
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - a range of mixed ear tag states - only the new ear tags are suggested
+        When I search for "UK3245372000" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows 6 suggestions
+        And the "Animal ear tag number" field suggests "UK324537200001"
+        And the "Animal ear tag number" field suggests "UK324537200003"
+        And the "Animal ear tag number" field suggests "UK324537200005"
+        And the "Animal ear tag number" field suggests "UK324537200007"
+        And the "Animal ear tag number" field suggests "UK324537200010"
+        And the "Animal ear tag number" field suggests "UK324537200012"
+        And the "Animal ear tag number" field does not suggest "UK324537200002"
+        And the "Animal ear tag number" field does not suggest "UK324537200004"
+        And the "Animal ear tag number" field does not suggest "UK324537200006"
         And the "Animal ear tag number" field suggests "UK324537110099"
 
     @LREG-783

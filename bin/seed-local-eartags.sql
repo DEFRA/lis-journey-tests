@@ -34,6 +34,10 @@
 --   IE123456789012, FR123456789012, DE123456789012  NEW (EU imports)
 --   UKAB123400123       NEW (pre-2000 UK)
 --                       (the EU import and pre-2000 tags are calf tags in register.a.cattle.birth.feature)
+--   UK324537200001-012  a mix of states in one range, as real stock is: NEW 001, 003, 005, 007,
+--                       010, 012; USED 002, 008, 009; CANCELLED 004, 011; DEAD 006
+--                       (register.a.cattle.birth.feature checks a search over the range offers
+--                       only the NEW ones. It only searches: no calf takes these tags)
 -- Holdings 22/002/0002 to 22/007/0007 (the multiple holdings user, Fairfield Farmer, CUST0002 in
 -- lis-fake-service). Each has one cow to be the dam. Tags use each holding's herd mark:
 --   22/002/0002  UK324787100001-099  NEW
@@ -67,7 +71,19 @@ with seed (tag, status, cph, herd, status_reason) as (
            ('IE123456789012', 1, '22/001/0001', null, null),
            ('FR123456789012', 1, '22/001/0001', null, null),
            ('DE123456789012', 1, '22/001/0001', null, null),
-           ('UKAB123400123', 1, '22/001/0001', null, null)
+           ('UKAB123400123', 1, '22/001/0001', null, null),
+           ('UK324537200001', 1, '22/001/0001', '324537', null),
+           ('UK324537200002', 3, '22/001/0001', '324537', null),
+           ('UK324537200003', 1, '22/001/0001', '324537', null),
+           ('UK324537200004', 2, '22/001/0001', '324537', 'Lost'),
+           ('UK324537200005', 1, '22/001/0001', '324537', null),
+           ('UK324537200006', 4, '22/001/0001', '324537', null),
+           ('UK324537200007', 1, '22/001/0001', '324537', null),
+           ('UK324537200008', 3, '22/001/0001', '324537', null),
+           ('UK324537200009', 3, '22/001/0001', '324537', null),
+           ('UK324537200010', 1, '22/001/0001', '324537', null),
+           ('UK324537200011', 2, '22/001/0001', '324537', 'Damaged'),
+           ('UK324537200012', 1, '22/001/0001', '324537', null)
     union all
     select 'UK' || holding.herd || '1' || lpad(cast(n as text), 5, '0'), 1, holding.cph, holding.herd, null
     from (values ('22/002/0002', '324787'),

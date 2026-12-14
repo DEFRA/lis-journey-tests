@@ -597,6 +597,16 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
             | Unregistered | No     | uk 324537 100006 | UK324537100006 |
             | Unregistered | No     | uk324537100006   | UK324537100006 |
 
+    # The lookup has no cap on its suggestions: every living animal on the holding that matches is
+    # listed. In lis-fake-service, 22/001/0001 has UK300000000001-026, less UK300000000001 (dead) and
+    # UK300000000025 and UK300000000026 (moved off): 23 animals. The hook clears the draft first,
+    # so none of them is already in the report
+    Scenario: Registered Animal details - Animal ear tag number - every matching animal is suggested, with no cap on the list
+        When I select "Yes" to is the animal registered
+        When I search for "UK3000000000" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows 23 suggestions
+        And the "Animal ear tag number" field suggests "UK300000000024"
+
     Scenario Outline: Unregistered Animal details - Breed - search using <case> '<searchTerm>' - matching breeds are suggested
         When I select "No" to is the animal registered
         When I search for "<searchTerm>" in the "Breed" field
