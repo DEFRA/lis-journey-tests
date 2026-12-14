@@ -1035,6 +1035,49 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And the "Animal ear tag number" field does not suggest "UK324537200004"
         And the "Animal ear tag number" field does not suggest "UK324537200006"
 
+    # The ear tag stock holds more about a tag than its status: herd, order type, order date and
+    # so on. UK324537300001-011 on 22/001/0001 are NEW, each with one unusual value in another
+    # column (see bin/seed-local-eartags.sql). Only the status decides whether a tag is offered
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - new ear tags with unusual stock details are all suggested
+        When I search for "UK3245373000" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows 11 suggestions
+
+    @LREG-781
+    Scenario Outline: Calf Details - Animal ear tag number - a new ear tag with <case> can be given to a calf
+        When I submit valid calf details with "<earTag>", "27 days ago", "Female", and "Charolais (CH)"
+        Then I should see the heading "Dam details"
+
+        Examples:
+            | case                        | earTag         |
+            | no herd                     | UK324537300001 |
+            | another herd mark           | UK324537300002 |
+            | a status reason             | UK324537300003 |
+            | order type EID              | UK324537300004 |
+            | order type Reinstatement    | UK324537300005 |
+            | order type Replica          | UK324537300006 |
+            | order type Slaughter        | UK324537300007 |
+            | no order date               | UK324537300008 |
+            | an order date in the future | UK324537300009 |
+            | no status changed by        | UK324537300010 |
+            | a reprint count             | UK324537300011 |
+
+    # Tags are normally stored with no spaces and in capitals. These three on 22/001/0001 aren't
+    # (see bin/seed-local-eartags.sql). Assumes the page tidies them, as it does typed ear tags:
+    # update the expected tag if it shows them as stored
+    @LREG-781
+    Scenario Outline: Calf Details - Animal ear tag number - an ear tag stored <case> is suggested as '<shown>' and can be given to a calf
+        When I search for "<shown>" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests "<shown>"
+        When I submit valid calf details with "<shown>", "27 days ago", "Female", and "Charolais (CH)"
+        Then I should see the heading "Dam details"
+
+        Examples:
+            | case                   | shown          |
+            | in lower case          | UK324537400001 |
+            | with spaces            | UK324537400002 |
+            | with spaces either end | UK324537400003 |
+
     @LREG-783
     Scenario Outline: Genetic Dam Details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'
         And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"

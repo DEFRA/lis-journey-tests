@@ -126,3 +126,46 @@ on conflict (tag) do update
         status_reason     = excluded.status_reason,
         status_changed_by = excluded.status_changed_by,
         reprint_count     = excluded.reprint_count;
+
+-- Ear tags with unusual values in each column, to see what the birth journey makes of them.
+-- The Cattle API's ear tag list sends only the tag and its status, so the other columns only
+-- matter if they stop a NEW tag being offered. The statement above deletes these first (they
+-- aren't in its list), and this one puts them back, so they too are reset on every run.
+--   22/001/0001, NEW, one unusual value each (register.a.cattle.birth.feature):
+--     UK324537300001  herd null             UK324537300007  order type 5 Slaughter
+--     UK324537300002  herd 999999 (not the  UK324537300008  order date null
+--                     holding's herd mark)  UK324537300009  order date in 2099
+--     UK324537300003  status reason Lost    UK324537300010  status changed by null
+--     UK324537300004  order type 2 EID      UK324537300011  reprint count 5
+--     UK324537300005  order type 3 Reinstatement
+--     UK324537300006  order type 4 Replica
+--   22/001/0001, NEW, the tag not stored the usual way (register.a.cattle.birth.feature):
+--     'uk324537400001' lower case, 'UK 324537 400002' spaces, ' UK324537400003 ' spaces either end
+--   22/005/0005, NEW, a 16 character tag, one over the limit (register.a.cattle.birth.validation.feature):
+--     'UK32479040000100'
+-- The cph can't be unusual: the table only accepts the 00/000/0000 format
+insert into eartag.eartag (tag, status, cph, herd, order_type, order_date, status_reason, status_changed_by, reprint_count)
+values ('UK324537300001', 1, '22/001/0001', null, 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK324537300002', 1, '22/001/0001', '999999', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK324537300003', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', 'Lost', 'journey-tests-seed', 0),
+       ('UK324537300004', 1, '22/001/0001', '324537', 2, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK324537300005', 1, '22/001/0001', '324537', 3, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK324537300006', 1, '22/001/0001', '324537', 4, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK324537300007', 1, '22/001/0001', '324537', 5, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK324537300008', 1, '22/001/0001', '324537', 1, null, null, 'journey-tests-seed', 0),
+       ('UK324537300009', 1, '22/001/0001', '324537', 1, '2099-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK324537300010', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, null, 0),
+       ('UK324537300011', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 5),
+       ('uk324537400001', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK 324537 400002', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       (' UK324537400003 ', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('UK32479040000100', 1, '22/005/0005', '324790', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0)
+on conflict (tag) do update
+    set status            = excluded.status,
+        cph               = excluded.cph,
+        herd              = excluded.herd,
+        order_type        = excluded.order_type,
+        order_date        = excluded.order_date,
+        status_reason     = excluded.status_reason,
+        status_changed_by = excluded.status_changed_by,
+        reprint_count     = excluded.reprint_count;

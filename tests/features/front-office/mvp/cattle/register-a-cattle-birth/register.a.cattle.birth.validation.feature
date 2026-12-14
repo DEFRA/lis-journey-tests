@@ -89,6 +89,16 @@ Feature: Cattle - Register a Cattle Birth - Validation
         When I enter calf details with "UK324790100002", "28 days ago", "Female", and "Danish Red (DR)"
         Then I should see the error "Date of birth is over the 27-day deadline to report a calf birth. Check the date, or select Continue to register the birth anyway."
 
+    # UK32479040000100 on 22/005/0005 is NEW but 16 characters long, one over the limit, as bad data
+    # in the ear tag stock might be (see bin/seed-local-eartags.sql). Assumes it is suggested, then
+    # refused like a typed ear tag that is too long: update the steps from the page if not
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - a new ear tag stored with 16 characters - error
+        When I search for "UK324790400001" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests "UK32479040000100"
+        When I enter calf details with "UK32479040000100", "27 days ago", "Female", and "Danish Red (DR)"
+        Then the "Animal ear tag number" field shows the error "Animal ear tag number must be 15 characters or fewer"
+
     @LREG-782
     Scenario: Dam Details - Empty field errors
         And I submit valid calf details with "UK324790100003", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
