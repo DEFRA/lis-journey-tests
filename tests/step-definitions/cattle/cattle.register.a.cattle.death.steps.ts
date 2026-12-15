@@ -2,6 +2,7 @@ import { expect } from 'playwright/test'
 import { Given, Then, When } from '../../fixtures/test.fixture'
 import { DataTable } from 'playwright-bdd'
 import { resolveDisplayDate, resolveInputDate } from '../../utils/dates'
+import { runInOrder } from '../../utils/run.in.order'
 
 When(
   'I select Report a cattle death',
@@ -100,6 +101,54 @@ When(
       sexOfAnimal,
       breed
     )
+  }
+)
+
+// Adds unregistered animals one after another, from Is the animal registered to Report cattle
+// deaths, answering Yes to add each one after the first. The ear tags count up from the first one
+// in their last three digits, e.g. UK324537120001, UK324537120002 and so on
+When(
+  'I add {int} unregistered animal deaths, with ear tags from {string}',
+  async (
+    {
+      $testInfo,
+      lisFrontOfficeIsTheAnimalRegisteredPage,
+      lisFrontOfficeAnimalDetailsPage,
+      lisFrontOfficeCheckAnimalDetailsPage,
+      lisFrontOfficeReportCattleDeathsPage
+    },
+    count: number,
+    firstEarTag: string
+  ) => {
+    // Each animal takes three pages, so the test gets 10 minutes rather than the usual 30 seconds
+    $testInfo.setTimeout(10 * 60_000)
+    const earTagStart = firstEarTag.slice(0, -3)
+    const firstNumber = Number(firstEarTag.slice(-3))
+
+    await runInOrder(Array.from({ length: count }), async (_, index) => {
+      if (index > 0) {
+        await expect(lisFrontOfficeReportCattleDeathsPage.heading).toBeVisible()
+        await lisFrontOfficeReportCattleDeathsPage.submitAddMoreAnimals('Yes')
+      }
+      const earTag = `${earTagStart}${String(firstNumber + index).padStart(3, '0')}`
+
+      await expect(
+        lisFrontOfficeIsTheAnimalRegisteredPage.heading
+      ).toBeVisible()
+      await lisFrontOfficeIsTheAnimalRegisteredPage.submitAnimalRegistrationStatus(
+        'No'
+      )
+      await expect(lisFrontOfficeAnimalDetailsPage.heading).toBeVisible()
+      await lisFrontOfficeAnimalDetailsPage.submitUnregisteredAnimalDetails(
+        earTag,
+        resolveInputDate('01/01/2025'),
+        resolveInputDate('01/01/2026'),
+        'Female',
+        'Limousin (LIM)'
+      )
+      await expect(lisFrontOfficeCheckAnimalDetailsPage.heading).toBeVisible()
+      await lisFrontOfficeCheckAnimalDetailsPage.continueButton.click()
+    })
   }
 )
 

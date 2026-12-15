@@ -2,9 +2,7 @@
 # and returns 200 straight away. A worker stores the bundle, builds and stores one CTSWeb Birth request,
 # sends it and stores the receipt. Part two (LREG-926, polling CTS for the results) is a separate story.
 #
-# Skipped unless RUN_MANUAL_TESTS=true (@manual, see skipped.tests.hooks.ts, so it still shows in the runner as skipped): rerun these when more of the registration
-# flow is added. They don't need CTS,
-# so they run against lis-dev's Cattle API as well as the second one described in cattle.api.cts.status.feature.
+# Local only (@localonly): the queue is only in lis-dev. Nothing here is stored, so it can use any holding.
 #
 # Where the rest of LREG-925 is tested:
 # - Valid bundle gets 200 with an ID, is stored as submitted, sent to CTS and its receipt stored:
@@ -12,8 +10,6 @@
 # - CTS can't be reached when the bundle is sent: cattle.api.cts.send.failure.feature
 #
 # Not tested yet, so we don't forget:
-# - SQS unavailable returns 503, not 500. Manual only: stop the second API's LocalStack (docker stop
-#   cattle-localstack-1), POST a valid bundle, expect 503 with ProblemDetails, then start it again.
 # - Messages that keep failing go to the dead-letter queue after 5 attempts, logged with the correlation ID.
 #   Not practical: with the 300s visibility timeout it takes about 25 minutes. Left to the dev's tests.
 # - With two or more API instances each bundle is processed exactly once, and a redelivered message doesn't
@@ -29,7 +25,7 @@
 # - An errored bundle's animals stay "submitted". Is that what the BFF should see?
 # - GET /v1/holdings/{cph}/bundles doesn't return the bundle's error code or text, so the BFF can't see why
 #   it failed (they're only in Postgres). Is that planned?
-@manual @api @cattleapi @registrationbundle @LREG-925 @timeout:60000
+@localonly @api @cattleapi @registrationbundle @LREG-925 @timeout:60000
 Feature: Cattle API - Registration bundle submission
 
     # A rejected bundle must never reach the queue, so this also checks it's never stored
@@ -65,3 +61,26 @@ Feature: Cattle API - Registration bundle submission
             }
             """
         Then the Cattle API rejects the registration bundle with the error "The holding CPH must be in the form nn/nnn/nnnn."
+
+    # Another Cattle API in lis-dev (its journey-tests compose profile) whose queue doesn't exist
+    @cattleapi-port-8094
+    Scenario: A bundle that can't be queued is refused with a 503 and never stored
+        When I send a registration bundle to the Cattle API with:
+            """
+            {
+              "clientReference": "{clientReference}",
+              "holding": { "cph": "22/001/0001" },
+              "submittedBy": "lis-journey-tests",
+              "animals": [
+                {
+                  "earTag": "UK100000000012",
+                  "dateOfBirth": "2026-11-01",
+                  "sex": "Female",
+                  "breed": "HI",
+                  "dam": { "type": "genetic", "geneticDamEarTag": "UK200000000007", "surrogateDamEarTag": "" }
+                }
+              ]
+            }
+            """
+        Then the Cattle API responds with status 503
+        And the bundle is never stored for holding "22/001/0001"

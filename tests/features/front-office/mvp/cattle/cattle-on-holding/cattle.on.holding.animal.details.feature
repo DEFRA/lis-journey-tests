@@ -207,3 +207,72 @@ Feature: Cattle on holding - View Animals on holding
             | UK 300000 000020 | 14 Aug 2024   | formatDateYearMonth:14 Aug 2024 | 14 Aug 2024     | Male | OD, Other Dairy              |
             | UK 300000 000022 | 19 Dec 2024   | formatDateYearMonth:19 Dec 2024 | 19 Dec 2024     | Male | CH, Charolais                |
             | UK 300000 000024 | 11 Apr 2025   | formatDateYearMonth:11 Apr 2025 | 11 Apr 2025     | Male | HFX, Holstein Friesian Cross |
+
+    @LREG-530 @localonly
+    Scenario: Cattle on holding - View Animals on holding - A holding with no cattle - told there are none
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/051/0051" CPH number link
+        When I click the Cattle on holding link
+        Then I should see the heading "Cattle on holding"
+        And I should see the message "There are no cattle currently registered on your holding."
+
+    # 22/050/0050 has 12 cattle in lis-fake-service, each normal apart from one thing (@localonly, as only
+    # lis-dev is sure to have them)
+    @LREG-530 @localonly
+    Scenario: Cattle on holding - View Animals on holding - Unusual cattle - all listed, with missing details shown as not supplied
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/050/0050" CPH number link
+        Then I should see the Cattle overview page with the following details:
+            | CPH         | Holding name  | Cattle on holding | In Progress | Cattle Errors |
+            | 22/050/0050 | Edgecase Farm | 12                | 0           | 0             |
+        When I click the Cattle on holding link
+        And the heading should display "Cattle on holding"
+        Then I should see the following Animals on Holding:
+            | Ear tag number   | Date of birth | Age                             | Date on holding | Sex     | Breed                 |
+            | UK 600000 000001 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Female  | Not supplied          |
+            | UK 600000 000002 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Unknown | HF, Holstein Friesian |
+            | UK 600000 000003 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Female  | HF, Holstein Friesian |
+            | UK 600000 000004 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | Not supplied    | Female  | HF, Holstein Friesian |
+            | UK 600000 000005 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Female  | ZZZ, ZZZ              |
+            | UK 600000 000006 | 1 Mar 2012    | formatDateYearMonth:1 Mar 2012  | 1 Mar 2012      | Female  | HF, Holstein Friesian |
+            | UK 600000 000007 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Female  | HF, Holstein Friesian |
+            | UK 600000 000008 | 1 Mar 1990    | formatDateYearMonth:1 Mar 1990  | 1 Mar 1990      | Female  | HF, Holstein Friesian |
+            | UK 600000 000009 | 29 Feb 2024   | formatDateYearMonth:29 Feb 2024 | 29 Feb 2024     | Female  | HF, Holstein Friesian |
+            | UK 600000 000010 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Female  | HF, Holstein Friesian |
+            | UK 600000 000011 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Female  | HF, Holstein Friesian |
+            | UK 600000 000012 | 1 Mar 2023    | formatDateYearMonth:1 Mar 2023  | 1 Mar 2023      | Female  | HF, Holstein Friesian |
+
+    @LREG-706 @localonly
+    Scenario Outline: Cattle on holding - View Cattle Details - Unusual cattle - <case>
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/050/0050" CPH number link
+        When I click the Cattle on holding link
+        And I click on the "<earTag>" ear tag link
+        Then I should be navigated to the Cattle Details page
+        And I should see the following Cattle Details:
+            | Ear tag number | Date of birth | Date registered | Date on holding | Sex   | Breed   | Animal status | Dam type  | Genetic dam ear tag | Sire details              |
+            | <earTag>       | <born>        | <registered>    | <onHolding>     | <sex> | <breed> | <status>      | <damType> | <dam>               | No sire details recorded. |
+
+        Examples:
+            | case                           | earTag           | born        | registered   | onHolding    | sex     | breed                  | status     | damType      | dam              |
+            | no breed                       | UK 600000 000001 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Female  | Not supplied           | Active     | Genetic      | UK 600000 000101 |
+            | sex not known                  | UK 600000 000002 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Unknown | Holstein Friesian (HF) | Active     | Genetic      | UK 600000 000101 |
+            | no registration date           | UK 600000 000003 | 1 Mar 2023  | Not supplied | 1 Mar 2023   | Female  | Holstein Friesian (HF) | Active     | Genetic      | UK 600000 000101 |
+            | no date on holding             | UK 600000 000004 | 1 Mar 2023  | 4 Mar 2023   | Not supplied | Female  | Holstein Friesian (HF) | Active     | Genetic      | UK 600000 000101 |
+            | a breed code that isn't in use | UK 600000 000005 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Female  | ZZZ                    | Active     | Genetic      | UK 600000 000101 |
+            | born in 1990                   | UK 600000 000008 | 1 Mar 1990  | 4 Mar 1990   | 1 Mar 1990   | Female  | Holstein Friesian (HF) | Active     | Genetic      | UK 600000 000101 |
+            | born on 29 February            | UK 600000 000009 | 29 Feb 2024 | 3 Mar 2024   | 29 Feb 2024  | Female  | Holstein Friesian (HF) | Active     | Genetic      | UK 600000 000101 |
+            | no dam or sire                 | UK 600000 000010 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Female  | Holstein Friesian (HF) | Active     | Not supplied | Not supplied     |
+            | restricted                     | UK 600000 000011 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Female  | Holstein Friesian (HF) | Restricted | Genetic      | UK 600000 000101 |
+            | registered before it was born  | UK 600000 000012 | 1 Mar 2023  | 1 Feb 2023   | 1 Mar 2023   | Female  | Holstein Friesian (HF) | Active     | Genetic      | UK 600000 000101 |
+
+    @LREG-706 @localonly
+    Scenario: Cattle on holding - View Cattle Details - Unusual cattle - born to a surrogate dam, with a sire
+        Given I am authenticated as a front office user with a multiple CPH holding
+        And I click the "22/050/0050" CPH number link
+        When I click the Cattle on holding link
+        And I click on the "UK 600000 000007" ear tag link
+        Then I should be navigated to the Cattle Details page
+        And I should see the following Cattle Details:
+            | Ear tag number   | Animal status | Dam type  | Genetic dam ear tag | Surrogate dam ear tag | Sire ear tag     |
+            | UK 600000 000007 | Active        | Surrogate | UK 600000 000101    | UK 600000 000102      | UK 600000 000103 |

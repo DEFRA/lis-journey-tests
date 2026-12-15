@@ -57,6 +57,14 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
         And I continue from the "Movement details" page
         Then I should see the error "The animal ear tag number you have entered for animal 1 is not registered on your holding"
 
+    # Typing part of an ear tag isn't enough, even when it matches animals on the holding
+    Scenario: Movement details - Off movement - Ear tag number - typed but no suggestion picked - error
+        When I select "Off movement" and continue
+        And I search for "001" in the "Ear tag number" field
+        And I type "01/01/2025" into the "Movement date" field
+        And I continue from the "Movement details" page
+        Then I should see the error "The animal ear tag number you have entered for animal 1 is not registered on your holding"
+
     Scenario Outline: Movement details - <movementType> - Movement date errors - <case>
         When I select "<movementType>" and continue
         When I submit movement details
@@ -71,11 +79,15 @@ Feature: Cattle - Report a Cattle Movement - Negative scenarios
             | On movement  | US style movement date    | UK400000000001 | 12/20/2025    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
             | On movement  | Non leap year             | UK400000000001 | 29/02/2023    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
             | On movement  | Invalid format            | UK400000000001 | ABCDEFG       | Movement date for animal 1 must be a real date, for example 27/3/2026 |
+            | On movement  | dashes, not slashes       | UK400000000001 | 1-1-2025      | Movement date for animal 1 must be a real date, for example 27/3/2026 |
+            | On movement  | two digit year            | UK400000000001 | 01/01/25      | Movement date for animal 1 must be a real date, for example 27/3/2026 |
+            | On movement  | day before the earliest   | UK400000000001 | 31/12/2024    | Movement date for animal 1 must be on or after 1 January 2025         |
             | Off movement | movement date in future   | UK200000000001 | 1/1/2099      | Movement date for animal 1 must be today or in the past               |
             | Off movement | movement date is tomorrow | UK200000000001 | tomorrow      | Movement date for animal 1 must be today or in the past               |
             | Off movement | US style movement date    | UK200000000001 | 12/20/2025    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
             | Off movement | Non leap year             | UK200000000001 | 29/02/2023    | Movement date for animal 1 must be a real date, for example 27/3/2026 |
             | Off movement | Invalid format            | UK200000000001 | ABCDEFG       | Movement date for animal 1 must be a real date, for example 27/3/2026 |
+            | Off movement | day before the earliest   | UK200000000001 | 31/12/2024    | Movement date for animal 1 must be on or after 1 January 2025         |
 
     Scenario Outline: Movement details - <movementType> - Incomplete animal - <case>
         When I select "<movementType>" and continue

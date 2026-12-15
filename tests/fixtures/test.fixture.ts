@@ -46,6 +46,7 @@ import { LisFrontOfficeCattleErrorRecordDetailPage } from '../page-objects/front
 import { LisFrontOfficeCattleErrorRecordPage } from '../page-objects/front-office/cattle/cattle.error.record.page'
 import { LisFrontOfficeAnimalsOnHoldingPage as LisFrontOfficeCattleOnHoldingPage } from '../page-objects/front-office/cattle/cattle.on.holding.page'
 import { LisFrontOfficePendingValidationPage } from '../page-objects/front-office/cattle/pending.validation.page'
+import { lisDevAddress } from '../utils/lis.dev.ports'
 import AxeBuilder from '@axe-core/playwright'
 
 const accessibilityTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
@@ -99,6 +100,11 @@ export const test = base.extend<{
   frontOfficePage: Page
   backOfficePage: Page
 }>({
+  // The front office every page opens on, unless a tag sends the test to one of lis-dev's broken ones
+  baseURL: async ({ $tags, baseURL }, use) => {
+    await use(lisDevAddress($tags, 'frontoffice') ?? baseURL)
+  },
+
   frontOfficePage: async ({ page }, use) => {
     await use(page)
   },
@@ -138,8 +144,9 @@ export const test = base.extend<{
     )
     await use(lisBackOfficeClient)
   },
-  cattleApiClient: async ({ $testInfo }, use) => {
-    await use(new CattleServiceClient($testInfo, cattleApi))
+  cattleApiClient: async ({ $testInfo, $tags }, use) => {
+    const baseUrl = lisDevAddress($tags, 'cattleapi') ?? cattleApi.baseUrl
+    await use(new CattleServiceClient($testInfo, { ...cattleApi, baseUrl }))
   },
   // Deletes whatever the test created once it has finished
   cattleRegisterBffClient: async ({ $testInfo }, use) => {
@@ -153,13 +160,13 @@ export const test = base.extend<{
     await client.deleteCreatedData()
   },
   // The home BFF tests only read data, so there is nothing to delete
-  cattleHomeBffClient: async ({ $testInfo }, use) => {
-    await use(new CattleServiceClient($testInfo, cattleHomeBff))
+  cattleHomeBffClient: async ({ $testInfo, $tags }, use) => {
+    const baseUrl = lisDevAddress($tags, 'homebff') ?? cattleHomeBff.baseUrl
+    await use(new CattleServiceClient($testInfo, { ...cattleHomeBff, baseUrl }))
   },
 
-  // eslint-disable-next-line no-empty-pattern
-  lisFrontOfficeClient: async ({}, use) => {
-    const apiContext = await request.newContext({})
+  lisFrontOfficeClient: async ({ baseURL }, use) => {
+    const apiContext = await request.newContext({ baseURL })
     const lisFrontOfficeClient = new LisFrontOfficeClient(
       apiContext,
       'lis-front-office'

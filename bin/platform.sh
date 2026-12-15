@@ -70,8 +70,9 @@ start_platform() {
 		echo "[platform] Using lis-dev compose file: docker-compose.yml detached"
 		docker compose -p lis-dev up --build -d --wait-timeout 300 --quiet-pull
 	else
-		echo "[platform] Using lis-dev compose file: docker-compose.yml"
-		docker compose -p lis-dev up --build --wait-timeout 300 --quiet-pull
+		# The journey-tests profile adds the broken services the @localonly tests use
+		echo "[platform] Using lis-dev compose file: docker-compose.yml, with the journey-tests profile"
+		docker compose -p lis-dev --profile journey-tests up --build --wait-timeout 300 --quiet-pull
 	fi
 
 	return $?
@@ -80,7 +81,7 @@ start_platform() {
 stop_platform() {
 	echo "[platform] Stopping lis-dev platform..."
 	cd "$LIS_DEV_DIR"
-	docker compose -p lis-dev down || true
+	docker compose -p lis-dev --profile journey-tests down || true
 	return $?
 }
 

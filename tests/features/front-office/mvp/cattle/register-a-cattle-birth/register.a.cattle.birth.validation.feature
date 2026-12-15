@@ -7,7 +7,7 @@ Feature: Cattle - Register a Cattle Birth - Validation
     # The holding's only cow, UK200000000016, is the dam (genetic and surrogate).
     # Each scenario, and each Examples row, has its own calf ear tags from this feature's block,
     # UK324790100001-099, seeded on 22/005/0005 by bin/seed-local-eartags.sql.
-    # Give a new scenario the next unused tag in the block (the highest used is UK324790100024)
+    # Give a new scenario the next unused tag in the block (the highest used is UK324790100029)
 
     Background: Sign in to the MVP and start Register a cattle birth
         Given I am authenticated as a front office user with a multiple CPH holding
@@ -88,6 +88,16 @@ Feature: Cattle - Register a Cattle Birth - Validation
     Scenario: Calf Details - Date of birth more than 27 days in the past - late registration error
         When I enter calf details with "UK324790100002", "28 days ago", "Female", and "Danish Red (DR)"
         Then I should see the error "Date of birth is over the 27-day deadline to report a calf birth. Check the date, or select Continue to register the birth anyway."
+
+    # UK32479040000100 on 22/005/0005 is NEW but 16 characters long, one over the limit, as bad data
+    # in the ear tag stock might be (see bin/seed-local-eartags.sql). Assumes it is suggested, then
+    # refused like a typed ear tag that is too long: update the steps from the page if not
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - a new ear tag stored with 16 characters - error
+        When I search for "UK324790400001" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests "UK32479040000100"
+        When I enter calf details with "UK32479040000100", "27 days ago", "Female", and "Danish Red (DR)"
+        Then the "Animal ear tag number" field shows the error "Animal ear tag number must be 15 characters or fewer"
 
     @LREG-782
     Scenario: Dam Details - Empty field errors
@@ -261,3 +271,40 @@ Feature: Cattle - Register a Cattle Birth - Validation
         Then I am returned to Register new cattle births page
         And I should see the error "Add at least one animal before continuing"
         And the error summary has focus
+
+    # A registration can't go on while any calf is incomplete: here calf 2, between two finished calves
+    @LREG-787
+    Scenario: Register new cattle births - No with an incomplete calf among ready ones - error
+        And I submit valid calf details with "UK324790100025", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000016"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "Yes" for add more animals for births
+        And I submit valid calf details with "UK324790100026", "27 days ago", "Male", and "Charolais (CH)"
+        And I select Back from the Dam type page
+        And I select Back from the Calf details page
+        And I submit "Yes" for add more animals for births
+        And I submit valid calf details with "UK324790100027", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000016"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        When I submit "No" for add more animals for births
+        Then I should see the summary error "Complete all required animal details before continuing"
+        And the error summary has focus
+
+    # Every calf in the registration is incomplete
+    @LREG-787
+    Scenario: Register new cattle births - No with only incomplete calves - error
+        And I submit valid calf details with "UK324790100028", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
+        And I select Back from the Dam type page
+        And I select Back from the Calf details page
+        And I submit "Yes" for add more animals for births
+        And I submit valid calf details with "UK324790100029", "27 days ago", "Male", and "Charolais (CH)"
+        And I select Back from the Dam type page
+        And I select Back from the Calf details page
+        And I verify birth tag number "UK 324790 100028" is "Incomplete"
+        And I verify birth tag number "UK 324790 100029" is "Incomplete"
+        When I submit "No" for add more animals for births
+        Then I should see the summary error "Complete all required animal details before continuing"

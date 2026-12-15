@@ -8,10 +8,10 @@ import {
 
 // Sits between a service and the service it calls, so a scenario can make one operation fail,
 // stop answering or recover, and count the calls that reach it. Two are used:
-// - upstreamFaultProxy: between a local Cattle API and lis-dev's fake service (which serves both
-//   CADS and KRDS). See the run steps in cattle.api.upstream.resilience.feature
-// - cattleApiFaultProxy: between lis-dev's cattle home BFF and the Cattle API.
-//   See the run steps in cattle.home.bff.upstream.resilience.feature
+// - upstreamFaultProxy: between lis-dev's Cattle API on port 8092 and its fake service (which serves
+//   both CADS and KRDS). See cattle.api.upstream.resilience.feature
+// - cattleApiFaultProxy: between lis-dev's cattle home BFF on port 8097 and its Cattle API.
+//   See cattle.home.bff.upstream.resilience.feature
 
 export type UpstreamMode =
   | 'healthy'

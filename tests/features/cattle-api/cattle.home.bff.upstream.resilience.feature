@@ -3,28 +3,17 @@
 # Once a circuit opens, calls fail fast with 503 and don't reach the Cattle API; after the break one call is let through.
 # Circuits (from the BFF README): one per operation, except that a user's CPHs share the user lookup circuit.
 #
-# A one-off check, skipped unless RUN_MANUAL_TESTS=true (@manual, see skipped.tests.hooks.ts). Nothing in lis-dev can
-# make the Cattle API fail for the BFF, so the BFF is pointed at a fault proxy the tests start on port 3021
-# (tests/features/support/api/upstream.fault.proxy.ts), which passes calls on to lis-dev's Cattle API on 8091.
-# 1. Pull the latest lis-be4fe-cattle-home image (LREG-508 merged on 8 Dec 2026).
-# 2. In lis-dev/.tools/compose/cattle-home.yml (don't commit), under lis-be4fe-cattle-home > environment:
-#    - change CattleApi__BaseUrl to http://host.docker.internal:3021
-#    - add, so each scenario takes seconds rather than minutes (the steps expect these values):
-#      CattleApi__GetHoldingDetailsTimeout: "2000"   CattleApi__SearchHoldingsTimeout: "2000"
-#      CattleApi__SearchCattleTimeout: "2000"        CattleApi__GetCattleDetailsTimeout: "2000"
-#      CattleApi__GetUserDetailsTimeout: "2000"      CattleApi__CreateUserTimeout: "2000"
-#      CattleApi__Holdings__CircuitBreakerDurationOfBreak: "5000"
-#      CattleApi__Animals__CircuitBreakerDurationOfBreak: "5000"
-#    The other circuit breaker settings stay at their defaults.
-# 3. In lis-dev run docker compose up -d lis-be4fe-cattle-home (the BFF stays on port 8087).
-# 4. Run:
-#    $env:ENVIRONMENT="dev"; $env:RUN_MANUAL_TESTS="true"; npx bddgen; npx playwright test --grep "@bffupstreamresilience" --workers=1 --retries=0
-#    ENVIRONMENT=dev loads .env.dev, which has LIS_CATTLE_HOME_BFF_BASE_URL and LIS_CATTLE_HOME_BFF_API_KEY.
-#    One worker, because the proxy uses one port and every scenario shares the BFF's circuits; no retries,
-#    because a retry would start with the circuits the failed attempt left behind.
-#    If Windows Firewall asks about Node.js, allow it on private networks, or the BFF can't reach the proxy.
-# 5. Run Remove-Item Env:RUN_MANUAL_TESTS, Env:ENVIRONMENT, and in lis-dev run git checkout -- .tools/compose/cattle-home.yml
-#    and docker compose up -d lis-be4fe-cattle-home.
+# Local only (@localonly): runs against another cattle home BFF in lis-dev, http://localhost:8097 (the
+# @homebff-port tag), which calls the Cattle API through a fault proxy the tests start on port 3021
+# (tests/features/support/api/upstream.fault.proxy.ts). The proxy passes calls on to lis-dev's Cattle API.
+# That BFF is in lis-dev's journey-tests compose profile, so start lis-dev with:
+# docker compose --profile journey-tests up -d
+# Its timeouts (2 s) and circuit breaks (5 s) are short, so each scenario takes seconds. The steps expect
+# these values.
+# It runs in its own project (playwright.config.ts): one worker, because the proxy uses one port and every
+# scenario shares the BFF's circuits, and no retries, because a retry would start with the circuits the
+# failed attempt left behind.
+# If Windows Firewall asks about Node.js, allow it on private networks, or lis-dev can't reach the proxy.
 #
 # The BFF keeps cattle lookups in its cache for 5 minutes, and a cached lookup never reaches the Cattle API.
 # Results with no data aren't cached, so the animal operations use an unknown ear tag (404) and a holding
@@ -32,10 +21,10 @@
 #
 # Not tested here:
 # - The default timeouts (60 s each in the BFF's appsettings.json): these tests shorten them to run.
-# - Logging of circuit changes: checked by hand in the BFF's logs (docker logs lis-dev-lis-be4fe-cattle-home-1).
+# - Logging of circuit changes: checked by hand in the BFF's logs (docker logs lis-dev-lis-be4fe-cattle-home-faults-1).
 # - What the keeper sees in the cattle home app (9-A): waiting on the UCD design.
-# @mode:default so one failing scenario doesn't skip the rest (--workers=1 above keeps them in order)
-@manual @api @bffupstreamresilience @LREG-508 @mode:default @timeout:180000
+# @mode:default so one failing scenario doesn't skip the rest (the project's one worker keeps them in order)
+@localonly @api @bffupstreamresilience @homebff-port-8097 @LREG-508 @mode:default @timeout:180000
 Feature: Cattle home BFF - Cattle API resilience
 
     Background: Every circuit starts closed

@@ -52,3 +52,12 @@ Then('the page has no prototype controls', async ({ page }) => {
     page.getByRole('link', { name: /Manage your prototype|Clear data/ })
   ).toHaveCount(0)
 })
+
+// 502 when the page tried its backend and couldn't reach it, 503 once it has stopped trying for a while
+When(
+  'I open {string} on the front office while its backend is down',
+  async ({ page }, path: string) => {
+    const response = await page.goto(path)
+    expect([502, 503]).toContain(response?.status())
+  }
+)

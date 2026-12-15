@@ -116,7 +116,8 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      grepInvert: /@cattlebirth|@cattlemovement|@cattledeath/
+      grepInvert:
+        /@cattlebirth|@cattlemovement|@cattledeath|@upstreamresilience|@bffupstreamresilience/
     },
     // Each register a cattle birth and report a cattle death feature has its own holding (its
     // @holding tag), and its scenarios share that holding's one draft for the journey, which a hook
@@ -127,7 +128,8 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       grep: /@cattlebirth/,
       fullyParallel: false,
-      workers: 3
+      // One worker for each birth feature's holding: 22/001 to 22/007
+      workers: 7
     },
     // The report a cattle movement scenarios share one draft on 22/001/0001, which the steps
     // clear in the browser (see cattle.report.a.movement.steps.ts), so they run one at a time
@@ -155,6 +157,21 @@ export default defineConfig({
       grep: /@cattledeath/,
       grepInvert: /@holding-22-001-0001/,
       workers: 1
+    },
+    // These two make a service's upstream calls fail, through a proxy on one port, and their scenarios
+    // share that service's circuit breakers. So each runs one at a time, and isn't retried, as a retry
+    // would start with the circuits the failed attempt left behind. They only call APIs
+    {
+      name: 'cattle-api-upstream-faults',
+      grep: /@upstreamresilience/,
+      workers: 1,
+      retries: 0
+    },
+    {
+      name: 'home-bff-upstream-faults',
+      grep: /@bffupstreamresilience/,
+      workers: 1,
+      retries: 0
     }
 
     /* Test against mobile viewports. */

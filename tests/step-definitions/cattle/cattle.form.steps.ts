@@ -95,6 +95,21 @@ Then(
   }
 )
 
+Then(
+  'the {string} field shows {int} suggestions',
+  async ({ page }, label: string, count: number) => {
+    await expect(suggestionsFor(page, label)).toHaveCount(count)
+  }
+)
+
+// Checks every suggestion, in the order the list shows them
+Then(
+  'the {string} field suggests, in this order:',
+  async ({ page }, label: string, dataTable: DataTable) => {
+    await expect(suggestionsFor(page, label)).toHaveText(dataTable.raw().flat())
+  }
+)
+
 // Waits for the list to load first, so an empty list can't pass by mistake
 Then(
   'the {string} field does not suggest {string}',
