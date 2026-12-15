@@ -22,7 +22,8 @@
 --   22/005/0005  UK324790100001-099  register.a.cattle.birth.validation.feature
 --   22/006/0006  UK324791100001-099  register.a.cattle.birth.date.picker.feature (uses none yet)
 --   22/007/0007  UK324792100001-099  register.a.cattle.birth.limit.feature (uses 001-050)
--- A new birth feature takes a free holding below (22/002, 22/003 or 22/004). Those are also
+--   22/004/0004  no NEW ear tags     register.a.cattle.birth.no.ear.tags.feature (only searches)
+-- A new birth feature takes a free holding below (22/002 or 22/003). 22/002 to 22/004 are also
 -- opened by the cattle on holding and error page tests, which is why 22/005 to 22/007 went first.
 --
 -- Holding 22/001/0001 (the single holding user, Oakfield Farmer: a herd of 35 with many cows):
@@ -38,14 +39,22 @@
 --                       010, 012; USED 002, 008, 009; CANCELLED 004, 011; DEAD 006
 --                       (register.a.cattle.birth.feature checks a search over the range offers
 --                       only the NEW ones. It only searches: no calf takes these tags)
+--   UK324537500001, UK999999500001, UK888888500001  NEW, the same last 6 digits under three herd
+--                       marks, as a holding with tags from more than one herd has
+--   UK3245377000001     NEW, 15 characters: the longest an ear tag may be
+--   NL123456789, BE12345678, ES1234567890123  NEW (EU imports of other lengths)
+--   UK324537600001-2000 NEW, a large stock, as a big farm's order might be
+--                       (all of these are in register.a.cattle.birth.feature)
 -- Holdings 22/002/0002 to 22/007/0007 (the multiple holdings user, Fairfield Farmer, CUST0002 in
 -- lis-fake-service). Each has one cow to be the dam. Tags use each holding's herd mark:
 --   22/002/0002  UK324787100001-099  NEW
 --   22/003/0003  UK324788100001-099  NEW
---   22/004/0004  UK324789100001-099  NEW
+--   22/004/0004  UK324789100001-099  USED: a holding with no NEW ear tags left
 --   22/005/0005  UK324790100001-099  NEW (register.a.cattle.birth.validation.feature, dam UK200000000016)
 --                UK324790190001      CANCELLED, UK324790190002 USED, UK324790190003 DEAD
 --                                    (the validation feature checks they aren't offered for a calf)
+--                UK200000000013      NEW, though a live animal (on 22/002/0002) has it: for the
+--                                    @fixme check that sending refuses it
 --   22/006/0006  UK324791100001-099  NEW (register.a.cattle.birth.date.picker.feature, dam UK200000000017)
 --   22/007/0007  UK324792100001-099  NEW (register.a.cattle.birth.limit.feature, dam UK200000000018)
 -- Holding 03/202/0021 (register BFF API tests):
@@ -83,20 +92,31 @@ with seed (tag, status, cph, herd, status_reason) as (
            ('UK324537200009', 3, '22/001/0001', '324537', null),
            ('UK324537200010', 1, '22/001/0001', '324537', null),
            ('UK324537200011', 2, '22/001/0001', '324537', 'Damaged'),
-           ('UK324537200012', 1, '22/001/0001', '324537', null)
+           ('UK324537200012', 1, '22/001/0001', '324537', null),
+           ('UK324537500001', 1, '22/001/0001', '324537', null),
+           ('UK999999500001', 1, '22/001/0001', '999999', null),
+           ('UK888888500001', 1, '22/001/0001', '888888', null),
+           ('UK3245377000001', 1, '22/001/0001', '324537', null),
+           ('NL123456789', 1, '22/001/0001', null, null),
+           ('BE12345678', 1, '22/001/0001', null, null),
+           ('ES1234567890123', 1, '22/001/0001', null, null)
     union all
-    select 'UK' || holding.herd || '1' || lpad(cast(n as text), 5, '0'), 1, holding.cph, holding.herd, null
-    from (values ('22/002/0002', '324787'),
-                 ('22/003/0003', '324788'),
-                 ('22/004/0004', '324789'),
-                 ('22/005/0005', '324790'),
-                 ('22/006/0006', '324791'),
-                 ('22/007/0007', '324792')) as holding (cph, herd)
+    select 'UK3245376' || lpad(cast(n as text), 5, '0'), 1, '22/001/0001', '324537', null
+    from generate_series(1, 2000) as n
+    union all
+    select 'UK' || holding.herd || '1' || lpad(cast(n as text), 5, '0'), holding.status, holding.cph, holding.herd, null
+    from (values ('22/002/0002', '324787', 1),
+                 ('22/003/0003', '324788', 1),
+                 ('22/004/0004', '324789', 3),
+                 ('22/005/0005', '324790', 1),
+                 ('22/006/0006', '324791', 1),
+                 ('22/007/0007', '324792', 1)) as holding (cph, herd, status)
          cross join generate_series(1, 99) as n
     union all
     values ('UK324790190001', 2, '22/005/0005', '324790', 'Lost'),
            ('UK324790190002', 3, '22/005/0005', '324790', null),
-           ('UK324790190003', 4, '22/005/0005', '324790', null)
+           ('UK324790190003', 4, '22/005/0005', '324790', null),
+           ('UK200000000013', 1, '22/005/0005', '200000', null)
     union all
     select 'UK3247981' || lpad(cast(n as text), 5, '0'), 1, '03/202/0021', '324798', null
     from generate_series(1, 10) as n
@@ -143,6 +163,8 @@ on conflict (tag) do update
 --     'uk324537400001' lower case, 'UK 324537 400002' spaces, ' UK324537400003 ' spaces either end
 --   22/005/0005, NEW, a 16 character tag, one over the limit (register.a.cattle.birth.validation.feature):
 --     'UK32479040000100'
+--   22/001/0001, NEW, 'uk324537400004': for the @fixme check that a tag stored in lower case is
+--     marked USED once its registration is sent (register.a.cattle.birth.feature)
 -- The cph can't be unusual: the table only accepts the 00/000/0000 format
 insert into eartag.eartag (tag, status, cph, herd, order_type, order_date, status_reason, status_changed_by, reprint_count)
 values ('UK324537300001', 1, '22/001/0001', null, 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
@@ -159,7 +181,8 @@ values ('UK324537300001', 1, '22/001/0001', null, 1, '2026-01-01T09:00:00Z', nul
        ('uk324537400001', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
        ('UK 324537 400002', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
        (' UK324537400003 ', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
-       ('UK32479040000100', 1, '22/005/0005', '324790', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0)
+       ('UK32479040000100', 1, '22/005/0005', '324790', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
+       ('uk324537400004', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0)
 on conflict (tag) do update
     set status            = excluded.status,
         cph               = excluded.cph,

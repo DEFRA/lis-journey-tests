@@ -127,8 +127,8 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       grep: /@cattlebirth/,
       fullyParallel: false,
-      // One worker for each birth feature's holding: 22/001, 22/005, 22/006 and 22/007
-      workers: 4
+      // One worker for each birth feature's holding: 22/001, 22/004, 22/005, 22/006 and 22/007
+      workers: 5
     },
     // The report a cattle movement scenarios share one draft on 22/001/0001, which the steps
     // clear in the browser (see cattle.report.a.movement.steps.ts), so they run one at a time

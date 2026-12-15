@@ -1078,6 +1078,73 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | with spaces            | UK324537400002 |
             | with spaces either end | UK324537400003 |
 
+    # A holding can have ear tags under more than one herd mark. UK324537500001, UK999999500001 and
+    # UK888888500001 share their last 6 digits, which the page asks the keeper to type
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - the same last 6 digits under three herd marks - all are suggested
+        When I search for "500001" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows 3 suggestions
+        And the "Animal ear tag number" field suggests "UK324537500001"
+        And the "Animal ear tag number" field suggests "UK999999500001"
+        And the "Animal ear tag number" field suggests "UK888888500001"
+
+    # A big farm can hold thousands of unused ear tags. UK324537600001-2000 on 22/001/0001 are all
+    # NEW: the lookup lists every match, and a full ear tag still finds the one tag
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - a stock of 2000 new ear tags - every match is suggested and one can be given to a calf
+        When I search for "UK3245376" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows 2000 suggestions
+        When I search for "UK324537601999" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field shows 1 suggestions
+        When I submit valid calf details with "UK324537601999", "27 days ago", "Female", and "Charolais (CH)"
+        Then I should see the heading "Dam details"
+
+    # 15 characters is the longest an ear tag may be (16 is refused: see the validation feature)
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - a new ear tag of 15 characters can be given to a calf
+        When I submit valid calf details with "UK3245377000001", "27 days ago", "Female", and "Charolais (CH)"
+        Then I should see the heading "Dam details"
+
+    # EU imports keep their own ear tags, whose lengths differ by country
+    @LREG-781
+    Scenario Outline: Calf Details - Animal ear tag number - an EU import ear tag of <length> characters can be given to a calf - '<earTag>'
+        When I submit valid calf details with "<earTag>", "27 days ago", "Female", and "Charolais (CH)"
+        Then I should see the heading "Dam details"
+
+        Examples:
+            | length | earTag          |
+            | 10     | BE12345678      |
+            | 11     | NL123456789     |
+            | 15     | ES1234567890123 |
+
+    # The Cattle API lists ear tags in order. "12345678" is in the six EU import tags on 22/001/0001
+    # and nothing else there, so they're listed by country code
+    @LREG-781
+    Scenario: Calf Details - Animal ear tag number - suggestions are listed in ear tag order
+        When I search for "12345678" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests, in this order:
+            | BE12345678      |
+            | DE123456789012  |
+            | ES1234567890123 |
+            | FR123456789012  |
+            | IE123456789012  |
+            | NL123456789     |
+
+    # Sending a registration doesn't work on lis-dev yet, and the step that reads the ear tag stock
+    # is a placeholder: remove @fixme and fill it in when it does. 'uk324537400004' is stored in lower
+    # case. The page gives the calf UK324537400004, and the Cattle API marks a tag USED by its tidied
+    # form, so this checks the stored tag is still found and marked
+    @LREG-781 @fixme @localonly
+    Scenario: Register a cattle birth - an ear tag stored in lower case is marked used once the registration is sent
+        And I submit valid calf details with "UK324537400004", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000007"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "No" for add more animals for births
+        And I send my cattle birth report
+        Then the ear tag stock shows "uk324537400004" as used
+
     @LREG-783
     Scenario Outline: Genetic Dam Details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'
         And I submit valid calf details with "<calfTag>", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
