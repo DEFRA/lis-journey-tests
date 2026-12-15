@@ -30,7 +30,8 @@
 --   22/003/0003  UK324788100001-099  register.a.cattle.birth.sending.feature, the only one that sends
 -- Send births only from 22/003/0003, or through the Cattle API from 22/006/0006 (cattle.api.cts.status.feature)
 -- and 22/007/0007 (cattle.api.cts.send.failure.feature): other tests count the other holdings' cattle.
--- A new birth feature takes the free holding below, 22/002.
+--   22/002/0002  UK324787100001-099  register.a.cattle.birth.session.feature (sends nothing)
+-- No holding is free for another birth feature: it would need a new one in lis-fake-service.
 --
 -- Holding 22/001/0001 (the single holding user, Oakfield Farmer: a herd of 35 with many cows):
 --   UK324537110001-099  NEW (register.a.cattle.birth.feature)
@@ -53,7 +54,7 @@
 --                       (all of these are in register.a.cattle.birth.feature)
 -- Holdings 22/002/0002 to 22/007/0007 (the multiple holdings user, Fairfield Farmer, CUST0002 in
 -- lis-fake-service). Each has one cow to be the dam. Tags use each holding's herd mark:
---   22/002/0002  UK324787100001-099  NEW
+--   22/002/0002  UK324787100001-099  NEW (register.a.cattle.birth.session.feature, dam UK200000000013)
 --   22/003/0003  UK324788100001-099  NEW (register.a.cattle.birth.sending.feature, dam UK200000000014)
 --                UK324788190001      NEW, but left out of the fake CTS's list, so CTS rejects it as
 --                                    not issued (the list is in lis-fake-service,

@@ -234,3 +234,12 @@ Then(
     expect(newTab.url()).toContain(urlFragment)
   }
 )
+
+When('I refresh the page', async ({ page }) => {
+  await page.reload()
+})
+
+// For lis-dev's front office on port 3115, whose sessions last one minute from signing in
+When('my one minute session has ended', async ({ page }) => {
+  await page.waitForTimeout(65_000)
+})

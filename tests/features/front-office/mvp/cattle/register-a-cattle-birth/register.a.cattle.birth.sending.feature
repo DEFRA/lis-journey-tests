@@ -12,7 +12,7 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
     # The holding's only cow, UK200000000014, is the dam.
     # Each scenario has its own calf ear tags from this feature's block, UK324788100001-099, seeded by
     # bin/seed-local-eartags.sql. Give a new scenario the next unused tag in the block (the highest used
-    # is UK324788100007)
+    # is UK324788100011)
     #
     # Local only (@localonly): CTS is lis-dev's fake one, which accepts a fixed list of ear tags.
 
@@ -169,3 +169,64 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
         When the Cattle API has finished processing the bundle for holding "22/003/0003"
         Then the bundle status is "complete_with_errors"
         And animal "UK324788100007" in the bundle has status "error" with error code "CTWS196"
+
+    # UK200000000001 is a bull on 22/001/0001. The sire doesn't have to be on the same holding
+    @LREG-784 @LREG-789
+    Scenario: Register a cattle birth - a bull on another holding given as the sire - sent, and accepted by CTS
+        And I submit valid calf details with "UK324788100008", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000014"
+        And I submit the sire ear tag number as "UK200000000001"
+        And I continue from the "Check calf details" page
+        And I submit "No" for add more animals for births
+        And I send my cattle birth report
+        Then the birth registration is sent, with the confirmation "1 calf birth registered"
+        When the Cattle API has finished processing the bundle for holding "22/003/0003"
+        Then the bundle status is "complete"
+        And animal "UK324788100008" in the bundle has status "complete" with no errors
+
+    # However a keeper tries to send the same registration twice, the birth is only registered once
+    @LREG-789
+    Scenario: Register a cattle birth - Accept and send double-clicked - the birth is only sent once
+        And I submit valid calf details with "UK324788100009", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000014"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "No" for add more animals for births
+        And I double-click Accept and send on my cattle birth report
+        Then the birth registration is sent, with the confirmation "1 calf birth registered"
+        When the Cattle API has finished processing the bundle for holding "22/003/0003"
+        Then the bundle status is "complete"
+        And ear tag "UK324788100009" has been sent once for holding "22/003/0003"
+
+    @LREG-789
+    Scenario: Register a cattle birth - Back after sending - still on the confirmation, and the birth is only sent once
+        And I submit valid calf details with "UK324788100010", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000014"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "No" for add more animals for births
+        And I send my cattle birth report
+        Then the birth registration is sent, with the confirmation "1 calf birth registered"
+        When I go back in the browser
+        Then the birth registration is sent, with the confirmation "1 calf birth registered"
+        When the Cattle API has finished processing the bundle for holding "22/003/0003"
+        Then the bundle status is "complete"
+        And ear tag "UK324788100010" has been sent once for holding "22/003/0003"
+
+    @LREG-789
+    Scenario: Register a cattle birth - the same registration sent from two tabs - the birth is only sent once
+        And I submit valid calf details with "UK324788100011", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000014"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "No" for add more animals for births
+        And I send the same cattle birth report from a second tab
+        And I send my cattle birth report
+        Then the birth registration is sent, with the confirmation "1 calf birth registered"
+        When the Cattle API has finished processing the bundle for holding "22/003/0003"
+        Then the bundle status is "complete"
+        And ear tag "UK324788100011" has been sent once for holding "22/003/0003"

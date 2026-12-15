@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { Before, Then } from '../../fixtures/test.fixture'
+import { Before, Then, When } from '../../fixtures/test.fixture'
+import { LisFrontOfficeSubmitCattleRegistrationPage } from '../../page-objects/front-office/cattle/register.a.cattle.birth/submit.cattle.registration.page'
 import { holdingOf } from '../../utils/holding.tag'
 import { runInOrder } from '../../utils/run.in.order'
 import { withLisDevDatabase } from '../../utils/lis.dev.database'
@@ -54,5 +55,52 @@ Then(
       throw new Error(`No registration reference in ${page.url()}`)
     }
     cattleApiClient.saved.clientReference = reference
+  }
+)
+
+When(
+  'I double-click Accept and send on my cattle birth report',
+  async ({ lisFrontOfficeSubmitCattleRegistrationPage }) => {
+    await expect(
+      lisFrontOfficeSubmitCattleRegistrationPage.heading
+    ).toBeVisible()
+    await lisFrontOfficeSubmitCattleRegistrationPage.acceptAndSendButton.dblclick()
+  }
+)
+
+// Opens the page the first tab is on in a second tab, and sends from there. The first tab is
+// left where it was, still showing Accept and send
+When(
+  'I send the same cattle birth report from a second tab',
+  async ({ page, lisFrontOfficeSubmitCattleRegistrationPage }) => {
+    await expect(
+      lisFrontOfficeSubmitCattleRegistrationPage.heading
+    ).toBeVisible()
+    const secondTab = await page.context().newPage()
+    await secondTab.goto(page.url())
+    await new LisFrontOfficeSubmitCattleRegistrationPage(
+      secondTab
+    ).acceptAndSendButton.click()
+    await expect(secondTab).toHaveURL(/\/confirmation$/)
+    await secondTab.close()
+  }
+)
+
+When('I go back in the browser', async ({ page }) => {
+  await page.goBack()
+})
+
+// Looks at every registration stored for the holding, as a second one would have the same ear tag
+Then(
+  'ear tag {string} has been sent once for holding {string}',
+  async ({ cattleApiClient }, earTag: string, cph: string) => {
+    await cattleApiClient.send('GET', `/v1/holdings/${cph}/bundles`)
+    const bundles = cattleApiClient.json() as {
+      animals: { earTag: string }[]
+    }[]
+    const timesSent = bundles
+      .flatMap((bundle) => bundle.animals)
+      .filter((animal) => animal.earTag === earTag).length
+    expect(timesSent, `Times ${earTag} was sent`).toBe(1)
   }
 )
