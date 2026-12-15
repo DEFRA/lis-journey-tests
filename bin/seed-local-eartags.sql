@@ -53,9 +53,10 @@
 --   UK324537600001-2000 NEW, a large stock, as a big farm's order might be
 --                       (all of these are in register.a.cattle.birth.feature)
 -- Holdings 22/002/0002 to 22/007/0007 (the multiple holdings user, Fairfield Farmer, CUST0002 in
--- lis-fake-service). Each has one cow to be the dam. Tags use each holding's herd mark:
+-- lis-fake-service). Each has one cow to be the dam (22/003 has two). Tags use each holding's herd mark:
 --   22/002/0002  UK324787100001-099  NEW (register.a.cattle.birth.session.feature, dam UK200000000013)
---   22/003/0003  UK324788100001-099  NEW (register.a.cattle.birth.sending.feature, dam UK200000000014)
+--   22/003/0003  UK324788100001-099  NEW (register.a.cattle.birth.sending.feature, dams UK200000000014
+--                                    and UK200000000021)
 --                UK324788190001      NEW, but left out of the fake CTS's list, so CTS rejects it as
 --                                    not issued (the list is in lis-fake-service,
 --                                    data/fixtures/cts-unused-ear-tags.json)

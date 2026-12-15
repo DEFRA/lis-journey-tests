@@ -9,10 +9,11 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
     # office feature that sends births, because a birth that CTS rejects is added to the holding's cattle, which other tests
     # count. A hook deletes the holding's stored births and makes its ear tags new again before each
     # scenario (cattle.birth.sending.steps.ts), so they can be run again.
-    # The holding's only cow, UK200000000014, is the dam.
+    # The holding has two cows: UK200000000014 is the dam, and UK200000000021 is there for births from a
+    # surrogate dam, which need both (lis-fake-service 0.38.0 or later).
     # Each scenario has its own calf ear tags from this feature's block, UK324788100001-099, seeded by
     # bin/seed-local-eartags.sql. Give a new scenario the next unused tag in the block (the highest used
-    # is UK324788100011)
+    # is UK324788100014)
     #
     # Local only (@localonly): CTS is lis-dev's fake one, which accepts a fixed list of ear tags.
 
@@ -184,6 +185,47 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
         When the Cattle API has finished processing the bundle for holding "22/003/0003"
         Then the bundle status is "complete"
         And animal "UK324788100008" in the bundle has status "complete" with no errors
+
+    # The fake CTS needs the genetic dam to be on the holding too, so this uses both of the holding's cows
+    @LREG-783 @LREG-789
+    Scenario: Register a cattle birth - a calf born to a surrogate dam - sent, and accepted by CTS
+        And I submit valid calf details with "UK324788100012", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via surrogate dam"
+        And I add a genetic dam ear tag number as "UK200000000014" and a surrogate dam ear tag number as "UK200000000021"
+        And I add no sire details
+        Then I verify the Check calf details summary page has:
+            | Field                        | Expected value   |
+            | Dam type                     | Surrogate        |
+            | Genetic dam ear tag number   | UK 200000 000014 |
+            | Surrogate dam ear tag number | UK 200000 000021 |
+        And I continue from the "Check calf details" page
+        And I submit "No" for add more animals for births
+        And I send my cattle birth report
+        Then the birth registration is sent, with the confirmation "1 calf birth registered"
+        When the Cattle API has finished processing the bundle for holding "22/003/0003"
+        Then the bundle status is "complete"
+        And animal "UK324788100012" in the bundle has status "complete" with no errors
+
+    @LREG-783 @LREG-789
+    Scenario: Register a cattle birth - one calf from a genetic dam and one from a surrogate dam - both accepted by CTS
+        And I submit valid calf details with "UK324788100013", "27 days ago", "Female", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via genetic dam"
+        And I add the ear tag of the dam as "UK200000000014"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "Yes" for add more animals for births
+        And I submit valid calf details with "UK324788100014", "27 days ago", "Male", and "Charolais (CH)"
+        And I submit the dam details as "Calf born via surrogate dam"
+        And I add a genetic dam ear tag number as "UK200000000014" and a surrogate dam ear tag number as "UK200000000021"
+        And I add no sire details
+        And I continue from the "Check calf details" page
+        And I submit "No" for add more animals for births
+        And I send my cattle birth report
+        Then the birth registration is sent, with the confirmation "2 cattle births registered"
+        When the Cattle API has finished processing the bundle for holding "22/003/0003"
+        Then the bundle status is "complete"
+        And animal "UK324788100013" in the bundle has status "complete" with no errors
+        And animal "UK324788100014" in the bundle has status "complete" with no errors
 
     # However a keeper tries to send the same registration twice, the birth is only registered once
     @LREG-789
