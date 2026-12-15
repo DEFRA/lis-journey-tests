@@ -12,15 +12,12 @@ import {
 } from '../features/support/api/upstream.calls'
 
 // Steps for cattle.api.upstream.resilience.feature. These two values must match the settings
-// given to the local Cattle API in the run steps at the top of that feature
+// given to lis-api-cattle-faults in lis-dev's .tools/compose/journey-tests.yml
 const upstreamTimeoutMs = 2_000
 const circuitBreakMs = 5_000
 
-// Most calls it takes to open a circuit. Until LREG-1017 is fixed only the failure ratio opens circuits
-// (the consecutive-failure threshold of 5 never applies): failures have to outnumber the successes in
-// the last 30 s, and each scenario's setup adds successes (4 per holding list call, as it comes back in
-// 4 pages), so it can take 15 or more failures. This can come down once LREG-1017 is fixed
-const maxCallsToOpenCircuit = 50
+// Most calls it takes to open a circuit. 5 failures in a row open one, so this leaves plenty of room
+const maxCallsToOpenCircuit = 20
 
 // Each operation has its own circuit and timeout in the Cattle API.
 // upstreamCall is the call the Cattle API makes to lis-dev's fake service, as the proxy sees it

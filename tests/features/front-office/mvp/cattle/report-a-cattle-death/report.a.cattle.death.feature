@@ -679,3 +679,51 @@ Feature: Cattle - Report a Cattle Death - Positive scenarios
             | Date of death                | 1 January 2026   |
             | Sex                          | Male             |
             | Breed                        | Limousin (LIM)   |
+
+    # "00001" is in animals from two herds on the holding: they're listed one herd after the other
+    Scenario: Registered Animal details - Animal ear tag number - suggestions are listed in ear tag order
+        When I select "Yes" to is the animal registered
+        When I search for "00001" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests, in this order:
+            | UK200000000001 |
+            | UK200000000010 |
+            | UK200000000011 |
+            | UK200000000012 |
+            | UK300000000010 |
+            | UK300000000011 |
+            | UK300000000012 |
+            | UK300000000013 |
+            | UK300000000014 |
+            | UK300000000015 |
+            | UK300000000016 |
+            | UK300000000017 |
+            | UK300000000018 |
+            | UK300000000019 |
+
+    Scenario: Unregistered Animal details - Animal ear tag number - suggestions are listed in ear tag order
+        When I select "No" to is the animal registered
+        When I search for "32453710" in the "Animal ear tag number" field
+        Then the "Animal ear tag number" field suggests, in this order:
+            | UK324537100001 |
+            | UK324537100002 |
+            | UK324537100003 |
+            | UK324537100004 |
+            | UK324537100005 |
+            | UK324537100006 |
+            | UK324537100007 |
+            | UK324537100008 |
+            | UK324537100009 |
+            | UK324537100010 |
+
+    # In lis-fake-service, UK300000000004 was born on 1 June 2026
+    Scenario Outline: Registered Animal details - Date of death - <case> is accepted
+        When I select "Yes" to is the animal registered
+        When I submit tag "<earTag>" and date of death "<dod>"
+        Then I verify the Check animal details summary page has:
+            | Field         | Expected value |
+            | Date of death | <shown>        |
+
+        Examples:
+            | case                      | earTag         | dod        | shown            |
+            | 29 February               | UK200000000002 | 29/02/2024 | 29 February 2024 |
+            | the day the calf was born | UK300000000004 | 01/06/2026 | 1 June 2026      |

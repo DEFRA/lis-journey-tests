@@ -35,6 +35,7 @@ Feature: Cattle - Report a Cattle Death - Validation
             | field                 | case                          | value          |
             | Animal ear tag number | invalid format                | £$%^&&         |
             | Animal ear tag number | valid format but doesnt exist | UK000000000000 |
+            | Animal ear tag number | an unregistered ear tag       | UK324787100001 |
 
     Scenario Outline: Registered Animal details - Date Of Death errors - <case>
         When I select "Yes" to is the animal registered
@@ -48,6 +49,8 @@ Feature: Cattle - Report a Cattle Death - Validation
             | US style date of death    | UK200000000013 | 12/20/2025 | Date of death must be a real date, for example 01/05/2026 |
             | Non leap year             | UK200000000013 | 29/02/2023 | Date of death must be a real date, for example 01/05/2026 |
             | invalid date of death     | UK200000000013 | ABCDEFG    | Date of death must be a real date, for example 01/05/2026 |
+            | dashes, not slashes       | UK200000000013 | 1-1-2026   | Date of death must be a real date, for example 01/05/2026 |
+            | two digit year            | UK200000000013 | 01/01/26   | Date of death must be a real date, for example 01/05/2026 |
 
     # UK123456301551 is not registered to this holding in the MVP test data.
     # On hold (@fixme): AC6 is struck out until the BA and PO agree how to signpost keepers for a
@@ -87,6 +90,7 @@ Feature: Cattle - Report a Cattle Death - Validation
             | field                 | case                          | value          |
             | Animal ear tag number | invalid format                | £$%^&&         |
             | Animal ear tag number | valid format but doesnt exist | UK000000000000 |
+            | Animal ear tag number | a registered animal           | UK200000000013 |
 
     Scenario Outline: Unregistered Animal details - Date Of Death errors - <case>
         When I select "No" to is the animal registered

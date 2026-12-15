@@ -1,27 +1,17 @@
 # CADS and KRDS resilience (LREG-509): each upstream operation has its own timeout and circuit breaker.
 # Once a circuit opens, calls fail fast with 503 and don't reach the upstream; after the break one call is let through.
 #
-# A one-off check, skipped unless RUN_MANUAL_TESTS=true (@manual, see skipped.tests.hooks.ts, so it still shows in the runner as skipped). The fake service has no switch to make CADS or KRDS fail, so a
-# second Cattle API is pointed at a fault proxy the tests start on port 3020
-# (tests/features/support/api/upstream.fault.proxy.ts), which passes calls on to lis-dev's fake service on 3010.
-# 1. In lis-dev/api/cattle/compose.override.yml (don't commit), under lis_cattle > environment:
-#    - change CadsApi__BaseUrl to http://host.docker.internal:3020/cads/
-#      and KrdsApi__BaseUrl to http://host.docker.internal:3020/krds/
-#    - add, so each scenario takes seconds rather than minutes (the steps expect these values):
-#      CadsApi__GetAnimalDetailsTimeout: "2000"      CadsApi__GetAnimalsOnHoldingTimeout: "2000"
-#      KrdsApi__GetHoldingDetailsTimeout: "2000"     KrdsApi__SearchHoldingsTimeout: "2000"
-#      KrdsApi__GetUserAccountTimeout: "2000"        KrdsApi__EnsureUserAccountTimeout: "2000"
-#      CadsApi__CircuitBreakerDurationOfBreak: "5000"  KrdsApi__CircuitBreakerDurationOfBreak: "5000"
-#      CadsApi__PageSize: "10" (so the 35 cattle on 22/001/0001 come back over 4 pages)
-#    The other circuit breaker settings stay at their defaults.
-# 2. In lis-dev/api/cattle run docker compose -f compose.override.yml up --build -d (the API is on port 3001).
-# 3. Set LIS_CATTLE_API_BASE_URL=http://localhost:3001 in .env.dev and run:
-#    $env:ENVIRONMENT="dev"; $env:RUN_MANUAL_TESTS="true"; npx bddgen; npx playwright test --grep "@upstreamresilience" --workers=1 --retries=0
-#    One worker, because the proxy uses one port and every scenario shares the API's circuits; no retries,
-#    because a retry would start with the circuits the failed attempt left behind.
-#    If Windows Firewall asks about Node.js, allow it on private networks, or the API can't reach the proxy.
-# 4. Run Remove-Item Env:RUN_MANUAL_TESTS, set LIS_CATTLE_API_BASE_URL back to http://localhost:8091, and in lis-dev/api/cattle run
-#    git checkout -- compose.override.yml and docker compose -f compose.override.yml down -v.
+# Local only (@localonly): runs against another Cattle API in lis-dev, http://localhost:8092 (the
+# @cattleapi-port tag), which calls CADS and KRDS through a fault proxy the tests start on port 3020
+# (tests/features/support/api/upstream.fault.proxy.ts). The proxy passes calls on to lis-dev's fake service.
+# That API is in lis-dev's journey-tests compose profile, so start lis-dev with:
+# docker compose --profile journey-tests up -d
+# Its timeouts (2 s) and circuit breaks (5 s) are short, so each scenario takes seconds, and its page size is
+# 10, so the 35 cattle on 22/001/0001 come back over 4 pages. The steps expect these values.
+# It runs in its own project (playwright.config.ts): one worker, because the proxy uses one port and every
+# scenario shares the API's circuits, and no retries, because a retry would start with the circuits the
+# failed attempt left behind.
+# If Windows Firewall asks about Node.js, allow it on private networks, or lis-dev can't reach the proxy.
 #
 # The proxy fails one operation's calls in one of three ways: dropping connections (no response), returning 503,
 # or not answering. It counts the calls that reach it, which is how a scenario shows a call didn't reach the upstream.
@@ -31,11 +21,11 @@
 # Not tested yet:
 # - Submission validation with CADS unavailable or its circuit open: it needs a stored bundle, and the guide only
 #   says the validation results may change. Ask the dev what result to expect first.
-# - Observability: checked by hand in the second API's logs (docker logs lis_cattle) during a run: failures and
+# - Observability: checked by hand in the API's logs (docker logs lis-dev-lis-api-cattle-faults-1) during a run: failures and
 #   circuit changes carry the request's correlation ID, and no credentials or personal data are logged.
 # - Deployed settings on CDP, which may differ from the repository defaults and can't be faulted from the tests.
-# @mode:default so one failing scenario doesn't skip the rest (--workers=1 above keeps them in order)
-@manual @api @cattleapi @upstreamresilience @LREG-509 @mode:default @timeout:180000
+# @mode:default so one failing scenario doesn't skip the rest (the project's one worker keeps them in order)
+@localonly @api @cattleapi @upstreamresilience @cattleapi-port-8092 @LREG-509 @mode:default @timeout:180000
 Feature: Cattle API - CADS and KRDS resilience
 
     Background: Every circuit starts closed
@@ -56,10 +46,7 @@ Feature: Cattle API - CADS and KRDS resilience
             | KRDS user lookup            |
             | KRDS create or refresh user |
 
-    # The consecutive-failure threshold (5) on its own (fixed in LREG-1017). Run these on their own: in the run steps
-    # also add CadsApi__CircuitBreakerMinimumThroughput: "1000" and KrdsApi__CircuitBreakerMinimumThroughput: "1000",
-    # so the failure ratio can't open the circuit first, and run with --grep "@LREG-1017".
-    # Take the two settings out again before running the rest, which need the failure ratio
+    # 5 failures in a row open a circuit (fixed in LREG-1017)
     @LREG-1017
     Scenario Outline: <operation> - 5 failures in a row open the circuit
         Given the upstream for "<operation>" is "dropping connections"

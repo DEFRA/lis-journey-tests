@@ -13,7 +13,7 @@ import {
 } from '../features/support/api/upstream.calls'
 
 // Steps for cattle.home.bff.upstream.resilience.feature. These two values must match the settings
-// given to lis-dev's cattle home BFF in the run steps at the top of that feature
+// given to lis-be4fe-cattle-home-faults in lis-dev's .tools/compose/journey-tests.yml
 const cattleApiTimeoutMs = 2_000
 const circuitBreakMs = 5_000
 

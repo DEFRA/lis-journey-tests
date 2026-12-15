@@ -6,10 +6,7 @@ import {
   cattleDeathBff,
   cattleRegisterBff
 } from '../../features/support/api/cattle.api.client'
-
-// Each @cattlebirth and @cattledeath feature runs on its own holding, named by a feature tag
-// such as @holding-22-005-0005 (for 22/005/0005)
-const holdingTagPrefix = '@holding-'
+import { holdingOf } from '../../utils/holding.tag'
 
 // A holding has one draft at a time for each journey: one birth registration and one death
 // report, each kept by that journey's own BFF. Every scenario in a feature shares its holding's
@@ -18,16 +15,6 @@ const holdingTagPrefix = '@holding-'
 // A feature's scenarios run one at a time (see the cattle-birth and cattle-death projects in
 // playwright.config.ts) and no two features of a journey share a holding, so this can't clear
 // a draft another scenario is still using
-function holdingOf(tags: string[], journeyTag: string) {
-  const holdingTag = tags.find((tag) => tag.startsWith(holdingTagPrefix))
-  if (!holdingTag) {
-    throw new Error(
-      `Every ${journeyTag} feature needs a tag naming its holding, e.g. @holding-22-005-0005`
-    )
-  }
-  return holdingTag.slice(holdingTagPrefix.length).replaceAll('-', '/')
-}
-
 async function clearDraft(
   bff: CattleServiceClient,
   service: CattleService,

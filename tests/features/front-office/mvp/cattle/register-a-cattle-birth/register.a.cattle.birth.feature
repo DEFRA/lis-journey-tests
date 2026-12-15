@@ -6,6 +6,10 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
     # Each scenario, and each Examples row, has its own calf ear tags from this feature's block,
     # UK324537110001-099, seeded on 22/001/0001 by bin/seed-local-eartags.sql.
     # Give a new scenario the next unused tag in the block (the highest used is UK324537110093)
+    #
+    # These scenarios stop at the page before sending: a birth that is sent can change this holding's
+    # cattle, which the cattle on holding tests count, and uses up its ear tag. Sending is tested in
+    # register.a.cattle.birth.sending.feature, on a holding of its own
 
     Background: Sign in to the MVP and start Register a cattle birth
         Given I am authenticated as a front office user with a single CPH holding
@@ -42,9 +46,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name                |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Animal ear tag number of the calf from the summary page
@@ -76,9 +78,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name        |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Date of birth of the calf from the summary page
@@ -110,9 +110,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name        |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Sex of the calf from the summary page
@@ -144,9 +142,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name        |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Breed of the calf from the summary page
@@ -178,9 +174,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name        |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Dam type from the summary page
@@ -214,9 +208,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                    | Sire Name         |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Genetic dam ear tag number from the summary page
@@ -248,9 +240,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name         |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Sire Ear tag from the summary page
@@ -282,9 +272,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name        |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-783 @LREG-785
     Scenario: Register a cattle birth via genetic dam then change the Sire Name from the summary page
@@ -316,9 +304,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                  | Sire Name 2      |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     # Also the twins case: both calves have the same dam and date of birth, and a calf born the
     # same day as another of hers isn't counted against the 240-day calving rule
@@ -358,9 +344,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I continue from the "Check calf details" page
         And I verify birth tag number "UK 324537 110015" is "Ready to send"
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "2 cattle births registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     # Back on the tracker goes to the last calf added, and the calves already added are kept
     @LREG-787
@@ -609,9 +593,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I continue from the "Check calf details" page
         And I verify birth tag number "UK 324537 110024" is "Ready to send"
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam with no sire details
@@ -633,9 +615,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I continue from the "Check calf details" page
         And I verify birth tag number "UK 324537 110025" is "Ready to send"
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam with sire details
@@ -657,9 +637,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I continue from the "Check calf details" page
         And I verify birth tag number "UK 324537 110026" is "Ready to send"
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam then change the surrogate dam ear tag number
@@ -693,9 +671,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | Sire name                    | Sire Name         |
         And I continue from the "Check calf details" page
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-781 @LREG-782 @LREG-784 @LREG-785
     Scenario: Register a cattle birth via surrogate dam then change the genetic dam ear tag number
@@ -855,9 +831,7 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
         And I continue from the "Check calf details" page
         And I verify birth tag number "UK 324537 110034" is "Ready to send"
         And I submit "No" for add more animals for births
-        And I send my cattle birth report
-    # Sending the report is not on the MVP until next sprint: uncomment these two steps then
-    # Then I verify that "1 cattle birth registered"
+        Then I should see the heading "Now send your cattle birth registration"
 
     @LREG-782
     Scenario: Register a cattle birth - Dam details caption shows the calf ear tag number
@@ -1129,21 +1103,6 @@ Feature: Cattle - Register a Cattle Birth - Positive scenarios
             | FR123456789012  |
             | IE123456789012  |
             | NL123456789     |
-
-    # Sending a registration doesn't work on lis-dev yet, and the step that reads the ear tag stock
-    # is a placeholder: remove @fixme and fill it in when it does. 'uk324537400004' is stored in lower
-    # case. The page gives the calf UK324537400004, and the Cattle API marks a tag USED by its tidied
-    # form, so this checks the stored tag is still found and marked
-    @LREG-781 @fixme @localonly
-    Scenario: Register a cattle birth - an ear tag stored in lower case is marked used once the registration is sent
-        And I submit valid calf details with "UK324537400004", "27 days ago", "Female", and "Charolais (CH)"
-        And I submit the dam details as "Calf born via genetic dam"
-        And I add the ear tag of the dam as "UK200000000007"
-        And I add no sire details
-        And I continue from the "Check calf details" page
-        And I submit "No" for add more animals for births
-        And I send my cattle birth report
-        Then the ear tag stock shows "uk324537400004" as used
 
     @LREG-783
     Scenario Outline: Genetic Dam Details - Animal ear tag number - search ignores spaces and letter case - '<searchTerm>'

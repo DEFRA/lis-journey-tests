@@ -6,6 +6,10 @@
 -- (register BFF -> GET /v1/holdings/{cph}/ear-tags?status=NEW), which reads eartag.eartag.
 -- lis-dev starts with that table empty, so the calf ear tag lookup suggests nothing until this has run.
 --
+-- It first deletes every stored birth registration, as a birth that was sent changes two things other
+-- tests rely on: its ear tag can't be registered again, and a birth CTS rejects is added to the
+-- holding's cattle.
+--
 -- Safe to re-run: every tag below is reset to the status given here. A trigger records each status
 -- change in eartag.eartag_history. Any other tag on these holdings is deleted, so a tag taken out of
 -- this file doesn't stay behind in the lookup (the Cattle API never adds tags, it only changes them). Tags are stored the way the API stores them: no spaces, upper case,
@@ -23,8 +27,10 @@
 --   22/006/0006  UK324791100001-099  register.a.cattle.birth.date.picker.feature (uses none yet)
 --   22/007/0007  UK324792100001-099  register.a.cattle.birth.limit.feature (uses 001-050)
 --   22/004/0004  no NEW ear tags     register.a.cattle.birth.no.ear.tags.feature (only searches)
--- A new birth feature takes a free holding below (22/002 or 22/003). 22/002 to 22/004 are also
--- opened by the cattle on holding and error page tests, which is why 22/005 to 22/007 went first.
+--   22/003/0003  UK324788100001-099  register.a.cattle.birth.sending.feature, the only one that sends
+-- Send births only from 22/003/0003, or through the Cattle API from 22/006/0006 (cattle.api.cts.status.feature)
+-- and 22/007/0007 (cattle.api.cts.send.failure.feature): other tests count the other holdings' cattle.
+-- A new birth feature takes the free holding below, 22/002.
 --
 -- Holding 22/001/0001 (the single holding user, Oakfield Farmer: a herd of 35 with many cows):
 --   UK324537110001-099  NEW (register.a.cattle.birth.feature)
@@ -48,13 +54,16 @@
 -- Holdings 22/002/0002 to 22/007/0007 (the multiple holdings user, Fairfield Farmer, CUST0002 in
 -- lis-fake-service). Each has one cow to be the dam. Tags use each holding's herd mark:
 --   22/002/0002  UK324787100001-099  NEW
---   22/003/0003  UK324788100001-099  NEW
+--   22/003/0003  UK324788100001-099  NEW (register.a.cattle.birth.sending.feature, dam UK200000000014)
+--                UK324788190001      NEW, but left out of the fake CTS's list, so CTS rejects it as
+--                                    not issued (the list is in lis-fake-service,
+--                                    data/fixtures/cts-unused-ear-tags.json)
+--                UK200000000013      NEW, though a live animal (on 22/002/0002) has it, so it's
+--                                    rejected as already used
 --   22/004/0004  UK324789100001-099  USED: a holding with no NEW ear tags left
 --   22/005/0005  UK324790100001-099  NEW (register.a.cattle.birth.validation.feature, dam UK200000000016)
 --                UK324790190001      CANCELLED, UK324790190002 USED, UK324790190003 DEAD
 --                                    (the validation feature checks they aren't offered for a calf)
---                UK200000000013      NEW, though a live animal (on 22/002/0002) has it: for the
---                                    @fixme check that sending refuses it
 --   22/006/0006  UK324791100001-099  NEW (register.a.cattle.birth.date.picker.feature, dam UK200000000017)
 --   22/007/0007  UK324792100001-099  NEW (register.a.cattle.birth.limit.feature, dam UK200000000018)
 -- Holding 03/202/0021 (register BFF API tests):
@@ -66,6 +75,8 @@
 --   UK324797100011      CANCELLED
 --   UK324797100012      USED
 --   UK324797100013      DEAD
+
+truncate submissions cascade;
 
 with seed (tag, status, cph, herd, status_reason) as (
     select 'UK3245371' || lpad(cast(n as text), 5, '0'), 1, '22/001/0001', '324537', null
@@ -116,7 +127,8 @@ with seed (tag, status, cph, herd, status_reason) as (
     values ('UK324790190001', 2, '22/005/0005', '324790', 'Lost'),
            ('UK324790190002', 3, '22/005/0005', '324790', null),
            ('UK324790190003', 4, '22/005/0005', '324790', null),
-           ('UK200000000013', 1, '22/005/0005', '200000', null)
+           ('UK324788190001', 1, '22/003/0003', '324788', null),
+           ('UK200000000013', 1, '22/003/0003', '200000', null)
     union all
     select 'UK3247981' || lpad(cast(n as text), 5, '0'), 1, '03/202/0021', '324798', null
     from generate_series(1, 10) as n
@@ -163,8 +175,6 @@ on conflict (tag) do update
 --     'uk324537400001' lower case, 'UK 324537 400002' spaces, ' UK324537400003 ' spaces either end
 --   22/005/0005, NEW, a 16 character tag, one over the limit (register.a.cattle.birth.validation.feature):
 --     'UK32479040000100'
---   22/001/0001, NEW, 'uk324537400004': for the @fixme check that a tag stored in lower case is
---     marked USED once its registration is sent (register.a.cattle.birth.feature)
 -- The cph can't be unusual: the table only accepts the 00/000/0000 format
 insert into eartag.eartag (tag, status, cph, herd, order_type, order_date, status_reason, status_changed_by, reprint_count)
 values ('UK324537300001', 1, '22/001/0001', null, 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
@@ -181,8 +191,7 @@ values ('UK324537300001', 1, '22/001/0001', null, 1, '2026-01-01T09:00:00Z', nul
        ('uk324537400001', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
        ('UK 324537 400002', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
        (' UK324537400003 ', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
-       ('UK32479040000100', 1, '22/005/0005', '324790', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0),
-       ('uk324537400004', 1, '22/001/0001', '324537', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0)
+       ('UK32479040000100', 1, '22/005/0005', '324790', 1, '2026-01-01T09:00:00Z', null, 'journey-tests-seed', 0)
 on conflict (tag) do update
     set status            = excluded.status,
         cph               = excluded.cph,

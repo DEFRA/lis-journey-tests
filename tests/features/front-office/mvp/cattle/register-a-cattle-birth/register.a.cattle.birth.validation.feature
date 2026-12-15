@@ -7,7 +7,7 @@ Feature: Cattle - Register a Cattle Birth - Validation
     # The holding's only cow, UK200000000016, is the dam (genetic and surrogate).
     # Each scenario, and each Examples row, has its own calf ear tags from this feature's block,
     # UK324790100001-099, seeded on 22/005/0005 by bin/seed-local-eartags.sql.
-    # Give a new scenario the next unused tag in the block (the highest used is UK324790100030)
+    # Give a new scenario the next unused tag in the block (the highest used is UK324790100029)
 
     Background: Sign in to the MVP and start Register a cattle birth
         Given I am authenticated as a front office user with a multiple CPH holding
@@ -308,35 +308,3 @@ Feature: Cattle - Register a Cattle Birth - Validation
         And I verify birth tag number "UK 324790 100029" is "Incomplete"
         When I submit "No" for add more animals for births
         Then I should see the summary error "Complete all required animal details before continuing"
-
-    # Sending a registration doesn't work on lis-dev yet, and the last step is a placeholder:
-    # remove @fixme and fill it in when it does.
-    # UK200000000013 is seeded NEW on this holding, though a live animal (on 22/002/0002) has it.
-    # The lookup offers it, and only the Cattle API can refuse it, when the registration is sent
-    @LREG-781 @fixme
-    Scenario: Register a cattle birth - a calf given the ear tag of a live animal - refused when sent
-        And I submit valid calf details with "UK200000000013", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
-        And I submit the dam details as "Calf born via genetic dam"
-        And I add the ear tag of the dam as "UK200000000016"
-        And I add no sire details
-        And I continue from the "Check calf details" page
-        And I submit "No" for add more animals for births
-        And I send my cattle birth report
-        Then the registration is refused because ear tag "UK200000000013" is already in use
-
-    # Sending a registration doesn't work on lis-dev yet, and two steps are placeholders: remove
-    # @fixme and fill them in when it does. A calf keeps its ear tag in the draft even if the tag is
-    # used elsewhere in the meantime (the list still shows it Ready to send), so only the Cattle API
-    # can refuse it, when the registration is sent
-    @LREG-781 @fixme @localonly
-    Scenario: Register a cattle birth - a calf whose ear tag is used elsewhere before sending - refused when sent
-        And I submit valid calf details with "UK324790100030", "27 days ago", "Female", and "Baltata Romaneasca (BRO)"
-        And I submit the dam details as "Calf born via genetic dam"
-        And I add the ear tag of the dam as "UK200000000016"
-        And I add no sire details
-        And I continue from the "Check calf details" page
-        And I verify birth tag number "UK 324790 100030" is "Ready to send"
-        When the ear tag "UK324790100030" is marked as used in the ear tag stock
-        And I submit "No" for add more animals for births
-        And I send my cattle birth report
-        Then the registration is refused because ear tag "UK324790100030" is already in use

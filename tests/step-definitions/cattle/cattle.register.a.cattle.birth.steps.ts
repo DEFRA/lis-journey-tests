@@ -532,34 +532,3 @@ When(
     await lisFrontOfficeDamDetailsPage.backLink.click()
   }
 )
-
-// Placeholders for the @fixme send checks: sending a registration doesn't work on lis-dev yet.
-// Fill them in when it does. The ear tag stock steps need SQL against lis-dev's Postgres
-// (LIS_DEV_POSTGRES_URL, as global.setup.ts uses), so those scenarios are local only.
-// Each names its scenario in the error, so it's clear which one reached it
-When(
-  'the ear tag {string} is marked as used in the ear tag stock',
-  ({ $testInfo }, earTag: string) => {
-    throw new Error(
-      `Not implemented (${$testInfo.title}): mark ${earTag} USED in eartag.eartag, once sending works on lis-dev`
-    )
-  }
-)
-
-Then(
-  'the ear tag stock shows {string} as used',
-  ({ $testInfo }, earTag: string) => {
-    throw new Error(
-      `Not implemented (${$testInfo.title}): check ${earTag} is USED in eartag.eartag, once sending works on lis-dev`
-    )
-  }
-)
-
-Then(
-  'the registration is refused because ear tag {string} is already in use',
-  ({ $testInfo }, earTag: string) => {
-    throw new Error(
-      `Not implemented (${$testInfo.title}): check the registration is refused for ${earTag}, once sending works on lis-dev`
-    )
-  }
-)

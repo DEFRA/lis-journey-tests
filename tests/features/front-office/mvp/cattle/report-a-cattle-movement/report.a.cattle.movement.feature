@@ -430,3 +430,28 @@ Feature: Cattle - Report a Cattle Movement - Positive scenarios
         When I search for "UK2000000000" in the "Ear tag number" field
         Then the "Ear tag number" field shows 20 suggestions
         And the "Ear tag number" field suggests "UK200000000020"
+
+    Scenario: Off movement - Ear tag number - suggestions are listed in ear tag order
+        When I select "Off movement" and continue
+        When I search for "UK20000000001" in the "Ear tag number" field
+        Then the "Ear tag number" field suggests, in this order:
+            | UK200000000010 |
+            | UK200000000011 |
+            | UK200000000012 |
+            | UK200000000013 |
+            | UK200000000014 |
+            | UK200000000015 |
+            | UK200000000016 |
+            | UK200000000017 |
+            | UK200000000018 |
+            | UK200000000019 |
+
+    Scenario: Off movement - Remove an animal - its ear tag is suggested again
+        When I select "Off movement" and continue
+        And I search for "UK200000000001" in the "Ear tag number" field
+        And I select "UK200000000001" from the "Ear tag number" field suggestions
+        And I add another animal
+        And I remove "Animal 1"
+        Then the Movement details page shows 1 animal
+        When I search for "UK2000000000" in the "Ear tag number" field
+        Then the "Ear tag number" field suggests "UK200000000001"
