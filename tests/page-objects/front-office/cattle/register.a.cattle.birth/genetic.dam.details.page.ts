@@ -15,7 +15,7 @@ export class LisFrontOfficeGeneticDamDetailsPage extends BasePage {
         name: 'Animal ear tag number',
         exact: true
       })
-      .filter({ visible: true })
+      .visible()
   }
 
   async submitAnimalEarTagNumber(animalEarTagNumber: string) {

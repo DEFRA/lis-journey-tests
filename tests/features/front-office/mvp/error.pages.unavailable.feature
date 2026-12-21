@@ -20,11 +20,11 @@ Feature: Error pages - A cattle page's backend is down
         And the page has no unfilled placeholders
 
         Examples:
-            | page                    | path                                  | section             | message                                           |
-            | Cattle on holding       | /holdings/22/001/0001/cattle          | Cattle              | Cattle on this holding are currently unavailable. |
-            | Cattle details          | /animals/cattle/UK200000000001        | Cattle              | Cattle details are currently unavailable.         |
-            | Register a cattle birth | /holdings/22/001/0001/cattle/register | Register for Cattle | Birth registrations are currently unavailable.    |
-            | Report a cattle death   | /holdings/22/001/0001/cattle/death    | Death for Cattle    | Death reports are currently unavailable.          |
+            | page                    | path                                  | section             | message                                        |
+            | Cattle on holding       | /holdings/22/001/0001/cattle          | Cattle              | Cattle on holding are currently unavailable.   |
+            | Cattle details          | /animals/cattle/UK200000000001        | Cattle              | Cattle details are currently unavailable.      |
+            | Register a cattle birth | /holdings/22/001/0001/cattle/register | Register for Cattle | Birth registrations are currently unavailable. |
+            | Report a cattle death   | /holdings/22/001/0001/cattle/death    | Death for Cattle    | Death reports are currently unavailable.       |
 
     @accessibility
     Scenario: Backend down - the page is accessible
