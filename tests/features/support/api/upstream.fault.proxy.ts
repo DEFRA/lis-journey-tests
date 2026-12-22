@@ -9,7 +9,7 @@ import {
 // Sits between a service and the service it calls, so a scenario can make one operation fail,
 // stop answering or recover, and count the calls that reach it. Two are used:
 // - upstreamFaultProxy: between lis-dev's Cattle API on port 8092 and its fake service (which serves
-//   both CADS and KRDS). See cattle.api.upstream.resilience.feature
+//   KRDS, and CADS which no request calls any more). See cattle.api.upstream.resilience.feature
 // - cattleApiFaultProxy: between lis-dev's cattle home BFF on port 8097 and its Cattle API.
 //   See cattle.home.bff.upstream.resilience.feature
 
@@ -45,7 +45,7 @@ export class UpstreamFaultProxy {
     this.server = server
   }
 
-  // Calls are matched as "METHOD /path?query", e.g. "GET /cads/api/v1/bovine/animals/UK200000000001".
+  // Calls are matched as "METHOD /path?query", e.g. "GET /krds/api/v2/user-accounts/00000000-0000-4000-8000-000000000000".
   // Matching calls get the fault; every other call is passed through to the target
   setMode(mode: UpstreamMode, calls: RegExp) {
     this.releaseStalledCalls()

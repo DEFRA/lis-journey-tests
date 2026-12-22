@@ -1,7 +1,7 @@
 import { CattleServiceClient } from './cattle.api.client'
 import { UpstreamFaultProxy } from './upstream.fault.proxy'
 
-// Shared by the resilience steps for the Cattle API (its CADS and KRDS calls go through
+// Shared by the resilience steps for the Cattle API (its KRDS calls go through
 // upstreamFaultProxy) and the cattle home BFF (its Cattle API calls go through cattleApiFaultProxy)
 
 export type UpstreamOperation = {

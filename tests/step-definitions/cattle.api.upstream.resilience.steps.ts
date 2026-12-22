@@ -20,18 +20,9 @@ const circuitBreakMs = 5_000
 const maxCallsToOpenCircuit = 20
 
 // Each operation has its own circuit and timeout in the Cattle API.
-// upstreamCall is the call the Cattle API makes to lis-dev's fake service, as the proxy sees it
+// upstreamCall is the call the Cattle API makes to lis-dev's fake service, as the proxy sees it.
+// No CADS operations: since lis-api-cattle 0.64.0 no request calls CADS
 const operations: Record<string, UpstreamOperation> = {
-  'CADS animal details': {
-    method: 'GET',
-    path: '/v1/cattle/UK200000000001',
-    upstreamCall: /^GET \/cads\/api\/v1\/bovine\/animals\/[^/?]+/
-  },
-  'CADS animals on a holding': {
-    method: 'GET',
-    path: '/v1/holdings/22/001/0001/cattle',
-    upstreamCall: /^GET \/cads\/api\/v1\/bovine\/animals\?/
-  },
   'KRDS holding details': {
     method: 'GET',
     path: '/v1/holdings/22/001/0001',
@@ -60,10 +51,6 @@ const operations: Record<string, UpstreamOperation> = {
     upstreamCall: /^POST \/krds\/api\/v2\/user-accounts(\?|$)/
   }
 }
-
-// Every page after the first of the CADS holding list (pages start at 1; pageSize also contains "page")
-const laterHoldingListPages =
-  /^GET \/cads\/api\/v1\/bovine\/animals\?.*[?&]page=([2-9]|\d{2,})(&|$)/
 
 // The last call made by the steps below, and how many failed calls the last circuit took to open.
 // Scenarios in the feature run one at a time
@@ -119,18 +106,6 @@ Given(
     $testInfo.annotations.push({
       type: 'fault',
       description: `${name}: ${mode}`
-    })
-  }
-)
-
-Given(
-  'the upstream stops answering after the first page of {string}',
-  ({ $testInfo }, name: string) => {
-    expect(name).toBe('CADS animals on a holding')
-    upstreamFaultProxy.setMode('not answering', laterHoldingListPages)
-    $testInfo.annotations.push({
-      type: 'fault',
-      description: `${name}: not answering from page 2`
     })
   }
 )

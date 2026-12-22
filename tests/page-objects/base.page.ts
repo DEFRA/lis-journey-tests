@@ -161,6 +161,9 @@ export class BasePage {
 
   formatDateYearMonth(startDate: string) {
     const result = this.calculateTimeDifference(startDate)
+    if (result.totalMonths === 0) {
+      return 'Less than 1 month'
+    }
     let yearString = `${result.years} year${result.years > 1 ? 's' : ''}`
     let monthString = `${result.months} month${result.months > 1 ? 's' : ''}`
     if (result.years === 0) {

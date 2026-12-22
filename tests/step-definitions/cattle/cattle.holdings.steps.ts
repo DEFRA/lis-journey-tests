@@ -147,28 +147,56 @@ Then(
     dataTable: DataTable
   ) => {
     const [expected] = dataTable.hashes()
+    const overview = lisFrontOfficeCattleHoldingOverviewPage
 
+    // Only the columns given are checked, so dev features can leave out the counts that change
     await expect(page.getByText(expected['CPH'])).toBeVisible()
     await expect(
       page.getByRole('heading', { name: expected['Holding name'] })
     ).toBeVisible()
-    await expect(
-      lisFrontOfficeCattleHoldingOverviewPage.cattleOnHoldingAmount
-    ).toHaveText(expected['Cattle on holding'])
-    await expect(
-      lisFrontOfficeCattleHoldingOverviewPage.inProgressAmount
-    ).toHaveText(expected['In Progress'])
-    await expect(
-      lisFrontOfficeCattleHoldingOverviewPage.cattleErrorsAmount
-    ).toHaveText(expected['Cattle Errors'])
+    if (expected['Cattle on holding'] !== undefined) {
+      await expect(overview.cattleOnHoldingAmount).toHaveText(
+        expected['Cattle on holding']
+      )
+    }
+    if (expected['In Progress'] !== undefined) {
+      await expect(overview.inProgressAmount).toHaveText(
+        expected['In Progress']
+      )
+    }
+    if (expected['Cattle Errors'] !== undefined) {
+      await expect(overview.cattleErrorsAmount).toHaveText(
+        expected['Cattle Errors']
+      )
+    }
   }
 )
 
+// Notes the count on the overview first, so a later step can compare it with the list
 When(
   'I click the Cattle on holding link',
   async ({ lisFrontOfficeCattleHoldingOverviewPage }) => {
-    await expect(lisFrontOfficeCattleHoldingOverviewPage.heading).toBeVisible()
-    await lisFrontOfficeCattleHoldingOverviewPage.cattleOnHoldingLink.click()
+    const overview = lisFrontOfficeCattleHoldingOverviewPage
+    await expect(overview.heading).toBeVisible()
+    overview.cattleOnHoldingCount = Number(
+      (await overview.cattleOnHoldingAmount.textContent())?.trim()
+    )
+    await overview.cattleOnHoldingLink.click()
+  }
+)
+
+Then(
+  'the number of animals listed matches the Cattle on holding count',
+  async ({
+    lisFrontOfficeCattleHoldingOverviewPage,
+    lisFrontOfficeAnimalsOnHoldingPage
+  }) => {
+    const count = lisFrontOfficeCattleHoldingOverviewPage.cattleOnHoldingCount
+    expect(
+      count,
+      'the overview count is noted when the Cattle on holding link is clicked'
+    ).toBeDefined()
+    expect(await lisFrontOfficeAnimalsOnHoldingPage.totalListed()).toBe(count)
   }
 )
 

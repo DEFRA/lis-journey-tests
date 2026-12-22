@@ -1,13 +1,16 @@
-# CADS and KRDS resilience (LREG-509): each upstream operation has its own timeout and circuit breaker.
+# KRDS resilience (LREG-509): each upstream operation has its own timeout and circuit breaker.
 # Once a circuit opens, calls fail fast with 503 and don't reach the upstream; after the break one call is let through.
 #
+# KRDS only: since lis-api-cattle 0.64.0 the API reads animals from its own database, never from CADS, so no
+# request makes a CADS call any more. Its only CADS calls are the births, moves and deaths it posts from a queue,
+# fire and forget, which no API response shows. The CADS scenarios were deleted then (22 Dec 2026).
+#
 # Local only (@localonly): runs against another Cattle API in lis-dev, http://localhost:8092 (the
-# @cattleapi-port tag), which calls CADS and KRDS through a fault proxy the tests start on port 3020
+# @cattleapi-port tag), which calls KRDS through a fault proxy the tests start on port 3020
 # (tests/features/support/api/upstream.fault.proxy.ts). The proxy passes calls on to lis-dev's fake service.
 # That API is in lis-dev's journey-tests compose profile, so start lis-dev with:
 # docker compose --profile journey-tests up -d
-# Its timeouts (2 s) and circuit breaks (5 s) are short, so each scenario takes seconds, and its page size is
-# 10, so the 35 cattle on 22/001/0001 come back over 4 pages. The steps expect these values.
+# Its timeouts (2 s) and circuit breaks (5 s) are short, so each scenario takes seconds. The steps expect these values.
 # It runs in its own project (playwright.config.ts): one worker, because the proxy uses one port and every
 # scenario shares the API's circuits, and no retries, because a retry would start with the circuits the
 # failed attempt left behind.
@@ -19,14 +22,12 @@
 # (the test annotations), as the guide says both depend on the SDK and aren't agreed yet.
 #
 # Not tested yet:
-# - Submission validation with CADS unavailable or its circuit open: it needs a stored bundle, and the guide only
-#   says the validation results may change. Ask the dev what result to expect first.
 # - Observability: checked by hand in the API's logs (docker logs lis-dev-lis-api-cattle-faults-1) during a run: failures and
 #   circuit changes carry the request's correlation ID, and no credentials or personal data are logged.
 # - Deployed settings on CDP, which may differ from the repository defaults and can't be faulted from the tests.
 # @mode:default so one failing scenario doesn't skip the rest (the project's one worker keeps them in order)
 @localonly @api @cattleapi @upstreamresilience @cattleapi-port-8092 @LREG-509 @mode:default @timeout:180000
-Feature: Cattle API - CADS and KRDS resilience
+Feature: Cattle API - KRDS resilience
 
     Background: Every circuit starts closed
         Given every upstream circuit on the Cattle API is closed
@@ -39,8 +40,6 @@ Feature: Cattle API - CADS and KRDS resilience
 
         Examples:
             | operation                   |
-            | CADS animal details         |
-            | CADS animals on a holding   |
             | KRDS holding details        |
             | KRDS search holdings        |
             | KRDS user lookup            |
@@ -56,8 +55,6 @@ Feature: Cattle API - CADS and KRDS resilience
 
         Examples:
             | operation                   |
-            | CADS animal details         |
-            | CADS animals on a holding   |
             | KRDS holding details        |
             | KRDS search holdings        |
             | KRDS user lookup            |
@@ -70,7 +67,6 @@ Feature: Cattle API - CADS and KRDS resilience
 
         Examples:
             | operation            |
-            | CADS animal details  |
             | KRDS holding details |
 
     Scenario Outline: <operation> - the circuit closes after the break when the upstream is healthy again
@@ -86,8 +82,6 @@ Feature: Cattle API - CADS and KRDS resilience
 
         Examples:
             | operation                   |
-            | CADS animal details         |
-            | CADS animals on a holding   |
             | KRDS holding details        |
             | KRDS search holdings        |
             | KRDS user lookup            |
@@ -106,11 +100,9 @@ Feature: Cattle API - CADS and KRDS resilience
         And the Cattle API responds with status 503
 
         Examples:
-            | operation                 |
-            | CADS animal details       |
-            | CADS animals on a holding |
-            | KRDS holding details      |
-            | KRDS user lookup          |
+            | operation            |
+            | KRDS holding details |
+            | KRDS user lookup     |
 
     Scenario Outline: <open> circuit open - <other> still reaches its upstream
         Given the upstream for "<open>" is "dropping connections"
@@ -121,11 +113,7 @@ Feature: Cattle API - CADS and KRDS resilience
 
         Examples:
             | open                        | other                       |
-            | CADS animal details         | CADS animals on a holding   |
-            | CADS animals on a holding   | CADS animal details         |
-            | CADS animal details         | KRDS holding details        |
             | KRDS holding details        | KRDS search holdings        |
-            | KRDS holding details        | CADS animals on a holding   |
             | KRDS user lookup            | KRDS create or refresh user |
             | KRDS create or refresh user | KRDS user lookup            |
 
@@ -138,18 +126,10 @@ Feature: Cattle API - CADS and KRDS resilience
 
         Examples:
             | operation                   |
-            | CADS animal details         |
-            | CADS animals on a holding   |
             | KRDS holding details        |
             | KRDS search holdings        |
             | KRDS user lookup            |
             | KRDS create or refresh user |
-
-    # The timeout is per page, so a later page that doesn't answer times out on its own
-    Scenario: CADS animals on a holding - a later page that doesn't answer times out
-        Given the upstream stops answering after the first page of "CADS animals on a holding"
-        When I call "CADS animals on a holding" on the Cattle API
-        Then the Cattle API gives up after about the upstream timeout
 
     # The guide hasn't established whether timeouts count towards opening the circuit.
     # If this fails, send the dev the result: the circuit didn't open after repeated timeouts
@@ -161,7 +141,6 @@ Feature: Cattle API - CADS and KRDS resilience
 
         Examples:
             | operation            |
-            | CADS animal details  |
             | KRDS holding details |
 
     # Normal errors are passed back and don't stop the next valid request
@@ -173,8 +152,7 @@ Feature: Cattle API - CADS and KRDS resilience
         And the Cattle API response is not a server error
 
         Examples:
-            | operation            | errorPath                 | status |
-            | CADS animal details  | /v1/cattle/UK999999999999 | 404    |
-            | KRDS holding details | /v1/holdings/99/999/9999  | 404    |
-            | KRDS holding details | /v1/holdings/2/001/0001   | 400    |
-            | KRDS user lookup     | /v1/users/not-a-uuid      | 400    |
+            | operation            | errorPath                | status |
+            | KRDS holding details | /v1/holdings/99/999/9999 | 404    |
+            | KRDS holding details | /v1/holdings/2/001/0001  | 400    |
+            | KRDS user lookup     | /v1/users/not-a-uuid     | 400    |

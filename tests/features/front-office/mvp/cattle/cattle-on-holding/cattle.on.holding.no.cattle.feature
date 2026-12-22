@@ -25,6 +25,8 @@ Feature: Cattle on holding - Reporting from a holding with no cattle
             | Yes        |
             | No         |
 
+    # On hold until the movement BFF is ready: see report-a-cattle-movement/report.a.cattle.movement.feature
+    @fixme
     Scenario: Report an off movement - a holding with no cattle - told there are none
         When I select Report a cattle movement
         And I select "Off movement" and continue

@@ -18,6 +18,13 @@ export class LisFrontOfficeAnimalsOnHoldingPage extends BasePage {
   readonly nextPaginationLink: Locator
   readonly previousPaginationLink: Locator
   readonly searchButton: Locator
+  // e.g. "Showing 1 to 25 of 43 results"
+  readonly paginationInfo: Locator
+  // The animal picked from the list at runtime, so later steps can check it
+  selectedAnimal?: Record<string, string>
+  lastSearchTerm?: string
+  // Snapshot of every animal listed, taken during the scenario
+  notedAnimals?: Record<string, string>[]
 
   constructor(page: Page) {
     super(page)
@@ -47,6 +54,75 @@ export class LisFrontOfficeAnimalsOnHoldingPage extends BasePage {
       name: 'Search',
       exact: true
     })
+    this.paginationInfo = page.getByText(/^Showing \d+ to \d+ of \d+ results?$/)
+  }
+
+  // The total from the pagination text, which covers every page
+  async totalListed() {
+    const text = (await this.paginationInfo.textContent()) ?? ''
+    const match = /of (\d+) result/.exec(text)
+    if (!match) {
+      throw new Error(`Unexpected pagination text: "${text}"`)
+    }
+    return Number(match[1])
+  }
+
+  async tableHeaders() {
+    const headers = await this.page.locator('table thead th').allInnerTexts()
+    return headers.map((header) => header.trim())
+  }
+
+  // Reads the rows on the current page, keyed by column heading
+  async animalsOnThisPage() {
+    const headers = await this.tableHeaders()
+    const rows = await this.page.locator('table tbody tr').all()
+    return Promise.all(
+      rows.map(async (row) => {
+        const cells = await row.locator('td').allInnerTexts()
+        return Object.fromEntries(
+          headers.map((header, index) => [header, cells[index]?.trim() ?? ''])
+        )
+      })
+    )
+  }
+
+  // Reads the rows on every page, following Next page until there is none.
+  // Leaves the browser on the last page
+  async allAnimalsListed(): Promise<Record<string, string>[]> {
+    await expect(this.paginationInfo).toBeVisible()
+    const animals = await this.animalsOnThisPage()
+    if (!(await this.nextPaginationLink.isVisible())) {
+      return animals
+    }
+
+    const previousPage = (await this.paginationInfo.textContent()) ?? ''
+    await this.nextPaginationLink.click()
+    await expect(this.paginationInfo).not.toHaveText(previousPage)
+    return [...animals, ...(await this.allAnimalsListed())]
+  }
+
+  // Reads every page, then goes back to the page it started on
+  async noteAllAnimals() {
+    const startUrl = this.page.url()
+    this.notedAnimals = await this.allAnimalsListed()
+    if (this.page.url() !== startUrl) {
+      await this.page.goto(startUrl)
+    }
+  }
+
+  notedAnimalsOrFail() {
+    if (!this.notedAnimals?.length) {
+      throw new Error(
+        'No animals noted: use "I note every animal on the holding" first, on a holding with animals'
+      )
+    }
+    return this.notedAnimals
+  }
+
+  async verifySearchResultCount(count: number, searchTerm: string) {
+    await expect(
+      this.page.getByText(this.searchResultCount(count, searchTerm))
+    ).toBeVisible()
   }
 
   async verifySearchCapabilities() {
@@ -182,11 +258,11 @@ export class LisFrontOfficeAnimalsOnHoldingPage extends BasePage {
       const birthDateYearMonth = this.formatDateYearMonth(
         parsedExpectedValue.value
       )
-      expect(birthDateYearMonth).toEqual(actualValue)
+      expect(actualValue).toEqual(birthDateYearMonth)
       return
     }
 
-    expect(parsedExpectedValue.value).toEqual(actualValue)
+    expect(actualValue).toEqual(parsedExpectedValue.value)
   }
 
   private async verifyAnimalsOnHoldingHeaders(expectedHeaders: string[]) {
@@ -200,7 +276,7 @@ export class LisFrontOfficeAnimalsOnHoldingPage extends BasePage {
     )
 
     for (const [index, expectedHeader] of expectedHeaders.entries()) {
-      expect(expectedHeader).toEqual(actualHeaders[index])
+      expect(actualHeaders[index]).toEqual(expectedHeader)
     }
   }
 
@@ -236,6 +312,7 @@ export class LisFrontOfficeAnimalsOnHoldingPage extends BasePage {
   }
 
   async searchUsing(searchTerm: string) {
+    this.lastSearchTerm = searchTerm
     await this.searchInput.fill(searchTerm)
     await this.searchButton.click()
   }
