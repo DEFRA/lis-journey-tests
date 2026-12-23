@@ -123,6 +123,20 @@ When(
   }
 )
 
+When(
+  'I send a GET request to {string} on the cattle {word} BFF without a user token',
+  async (
+    { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+    path: string,
+    bff: string
+  ) => {
+    await bffClient(
+      { cattleRegisterBffClient, cattleDeathBffClient, cattleHomeBffClient },
+      bff
+    ).send('GET', path, { withUserToken: false })
+  }
+)
+
 // Starts a new draft, or continues the holding's existing one, and saves its ID as {submissionId}
 When(
   'I start a submission for {string} on the cattle {word} BFF',

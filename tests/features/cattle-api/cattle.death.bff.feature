@@ -5,7 +5,9 @@
 # with the browser scenarios on 22/001/0001. The death BFF keeps its own drafts, so they can't clash
 # with the register BFF's drafts on the same holding either.
 # The animal lookups only read data, so they use 22/001/0001 and its cattle from lis-dev's fake service.
-# A holding has one draft at a time, so the scenarios run one after another (@mode:default).
+# Drafts are kept per user, from the user token the tests send with every request (see
+# cattle.api.client.ts). It is always the same test user, so a holding has one test draft at a
+# time and the scenarios run one after another (@mode:default).
 # Unlike @mode:serial, a failing scenario doesn't skip the ones after it, as none depends on another.
 # Each animal saved is deleted when its test ends. The draft itself stays (there is no endpoint
 # to delete it) and is continued by the next run.
@@ -30,6 +32,10 @@ Feature: Cattle death BFF - Submissions and animals on a holding
 
     Scenario: A request with an invalid API key is rejected
         When I send a GET request to "/submission/03/202/0021" on the cattle death BFF with an invalid API key
+        Then the cattle death BFF responds with status 401
+
+    Scenario: A submission request without a user token is rejected
+        When I send a GET request to "/submission/03/202/0021" on the cattle death BFF without a user token
         Then the cattle death BFF responds with status 401
 
     Scenario: A request without a request ID is rejected

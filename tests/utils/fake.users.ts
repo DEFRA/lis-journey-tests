@@ -16,11 +16,14 @@ export const fakeUsers = {
   },
   singleCph: {
     email: 'defralivestock+oakfield@gmail.com',
+    // The user's ID at lis-dev's fake Defra ID (fake/idp/data/fixtures/defra-ci.json)
+    sub: '3a6f0e9b-fc47-4537-b904-8b98a88a67fe',
     name: 'Oakfield Farmer',
     hint: 'User with a single holding'
   },
   multipleCph: {
     email: 'defralivestock+fairfield@gmail.com',
+    sub: 'ca73c5f5-2b5e-4944-ac6a-dcc979e6ed10',
     name: 'Fairfield Farmer',
     hint: 'User with multiple holdings'
   },

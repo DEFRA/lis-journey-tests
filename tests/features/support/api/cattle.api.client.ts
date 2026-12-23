@@ -61,6 +61,26 @@ export const cattleHomeBff: CattleService = {
 // True when the tests are calling the Cattle API on CDP rather than a local one
 export const isCattleApiOnCdp = !process.env.LIS_CATTLE_API_BASE_URL
 
+// Since register BFF 0.16.0 and death BFF 0.8.0, their /submission endpoints also need the
+// user's hub token in an x-lis-jwt-assertion header (401 without it), and keep drafts per user,
+// keyed from the token's iss (the hub) and sub (the user). The BFFs only decode the token, never
+// check its signature, so an unsigned one can stand for any user. The other services ignore it
+export interface HubUser {
+  issuer: string
+  sub: string
+}
+
+// The user the BFF scenarios send as, unless a request names another
+const journeyTestUser: HubUser = {
+  issuer: 'https://lis-journey-tests',
+  sub: 'journey-test-user'
+}
+
+const encode = (value: object) =>
+  Buffer.from(JSON.stringify(value)).toString('base64url')
+const userToken = ({ issuer, sub }: HubUser) =>
+  [encode({ alg: 'none' }), encode({ iss: issuer, sub }), 'unsigned'].join('.')
+
 export type ApiKeyOption = 'valid' | 'missing' | 'invalid'
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
@@ -68,6 +88,8 @@ export interface CattleServiceRequestOptions {
   body?: string
   apiKey?: ApiKeyOption
   withRequestId?: boolean
+  withUserToken?: boolean
+  user?: HubUser
 }
 
 export class CattleServiceClient {
@@ -87,14 +109,17 @@ export class CattleServiceClient {
   ) {}
 
   // Every endpoint except the health checks and public OpenAPI document needs both headers:
-  // x-api-key (401 without it) and x-cdp-request-id (400 without it)
+  // x-api-key (401 without it) and x-cdp-request-id (400 without it).
+  // A user token goes with every request unless withUserToken is false (see HubUser)
   async send(
     method: HttpMethod,
     path: string,
     {
       body,
       apiKey: keyOption = 'valid',
-      withRequestId = true
+      withRequestId = true,
+      withUserToken = true,
+      user = journeyTestUser
     }: CattleServiceRequestOptions = {}
   ) {
     const url = `${this.service.baseUrl}${this.fillSavedValues(path)}`
@@ -110,6 +135,9 @@ export class CattleServiceClient {
       headers['x-api-key'] = this.service.apiKey
     } else if (keyOption === 'invalid') {
       headers['x-api-key'] = 'not-a-valid-api-key'
+    }
+    if (withUserToken) {
+      headers['x-lis-jwt-assertion'] = userToken(user)
     }
     if (withRequestId) {
       this.lastRequestId = `lis-journey-tests-${randomUUID()}`
