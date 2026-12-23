@@ -3,9 +3,9 @@ import { expect } from '@playwright/test'
 import { Then, When } from '../fixtures/test.fixture'
 import { CattleServiceClient } from '../features/support/api/cattle.api.client'
 
-// Steps for registration bundles: POST /v1/registrations queues a bundle, a worker stores it
-// and sends it to CTS, and GET /v1/holdings/{cph}/bundles shows what happened to it.
-// Used by cattle.api.registrations.feature and the cattle.api.cts.*.feature files
+// Steps for registration bundles: POST /v1/registrations queues a bundle, a worker stores it,
+// and GET /v1/holdings/{cph}/bundles shows what was stored.
+// Used by cattle.api.registration.bundle.feature and register.a.cattle.birth.sending.feature
 
 interface BundleAnimal {
   earTag: string
@@ -19,8 +19,9 @@ interface Bundle {
   animals: BundleAnimal[]
 }
 
-// A bundle has finished once it has one of these statuses
-const finishedBundleStatus = /^(complete|complete_with_errors|error)$/
+// A stored bundle is "submitted", or "error" when LIS turned every animal down. Since
+// lis-api-cattle 0.64.0 it keeps that status: CTS's answer changes nothing the API returns
+const storedBundleStatus = /^(submitted|error)$/
 
 // The bundle this test sent, found in the latest bundles response by its client reference
 function sentBundle(client: CattleServiceClient) {
@@ -68,11 +69,10 @@ Then(
   }
 )
 
-// Checks the holding's bundles every 5 seconds, for up to 90 seconds, until this test's bundle
-// has finished. It goes through the queue, CTS (with a random delay of up to 5 seconds in the fake)
-// and the CTS polling job before it gets there
+// Checks the holding's bundles every 2 seconds, for up to 30 seconds, until the queue worker
+// has stored this test's bundle
 When(
-  'the Cattle API has finished processing the bundle for holding {string}',
+  'the Cattle API has stored the bundle for holding {string}',
   async ({ cattleApiClient }, cph: string) => {
     await expect
       .poll(
@@ -81,12 +81,12 @@ When(
           return sentBundle(cattleApiClient)?.status ?? 'not listed yet'
         },
         {
-          message: `The bundle ${cattleApiClient.saved.clientReference} didn't finish processing`,
-          timeout: 90_000,
-          intervals: [5_000]
+          message: `The bundle ${cattleApiClient.saved.clientReference} wasn't stored`,
+          timeout: 30_000,
+          intervals: [2_000]
         }
       )
-      .toMatch(finishedBundleStatus)
+      .toMatch(storedBundleStatus)
   }
 )
 

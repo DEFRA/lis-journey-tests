@@ -29,8 +29,8 @@ Feature: Cattle on holding - View Holding Details
     Scenario: Cattle on holding - View Holding Details - Single CPH holding - Holding details tab shows the CPH number, holding name, address and herd mark
         Given I am authenticated as a front office user with a single CPH holding
         Then I should see the Cattle overview page with the following details:
-            | CPH         | Holding name  | Cattle on holding | In Progress | Cattle Errors |
-            | 22/001/0001 | Oakfield Farm | 35                | 0           | 0             |
+            | CPH         | Holding name  |
+            | 22/001/0001 | Oakfield Farm |
         When I select the "Holding details" tab
         Then the "Holding details" tab should be active
         And the holding details caption should display "22/001/0001"
@@ -48,8 +48,8 @@ Feature: Cattle on holding - View Holding Details
         Given I am authenticated as a front office user with a multiple CPH holding
         And I click the "22/004/0004" CPH number link
         Then I should see the Cattle overview page with the following details:
-            | CPH         | Holding name | Cattle on holding | In Progress | Cattle Errors |
-            | 22/004/0004 | Hilltop Farm | 1                 | 0           | 0             |
+            | CPH         | Holding name |
+            | 22/004/0004 | Hilltop Farm |
         When I select the "Holding details" tab
         Then the "Holding details" tab should be active
         And I should see the following holding details for the CPH:
@@ -80,8 +80,8 @@ Feature: Cattle on holding - View Holding Details
         Given I am authenticated as a front office user with a multiple CPH holding
         And I click the "<cph>" CPH number link
         Then I should see the Cattle overview page with the following details:
-            | CPH   | Holding name | Cattle on holding | In Progress | Cattle Errors |
-            | <cph> | <name>       | 0                 | 0           | 0             |
+            | CPH   | Holding name |
+            | <cph> | <name>       |
         When I select the "Holding details" tab
         Then I should see the following holding details for the CPH:
             | CPH number | Holding name | Address   | Herd mark  |

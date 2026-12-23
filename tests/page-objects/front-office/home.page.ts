@@ -30,7 +30,7 @@ export class LisFrontOfficeHomePage extends BasePage {
 
     for (const [rowIndex, actualColumns] of actualCphs.entries()) {
       for (const [columnIndex, actualCph] of actualColumns.entries()) {
-        expect(expectedCphs[rowIndex][columnIndex]).toEqual(actualCph.trim())
+        expect(actualCph.trim()).toEqual(expectedCphs[rowIndex][columnIndex])
       }
     }
   }

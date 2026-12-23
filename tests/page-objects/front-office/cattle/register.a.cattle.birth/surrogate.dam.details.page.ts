@@ -19,7 +19,7 @@ export class LisFrontOfficeSurrogateDamDetailsPage extends BasePage {
         name: 'Surrogate dam ear tag number',
         exact: true
       })
-      .filter({ visible: true })
+      .visible()
   }
 
   async submitGeneticAndSurrogateDamEarTagNumbers(

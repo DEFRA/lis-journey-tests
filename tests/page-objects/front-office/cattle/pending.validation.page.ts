@@ -148,11 +148,11 @@ export class LisFrontOfficePendingValidationPage extends BasePage {
       const birthDateYearMonth = this.formatDateYearMonth(
         parsedExpectedValue.value
       )
-      expect(birthDateYearMonth).toEqual(actualValue)
+      expect(actualValue).toEqual(birthDateYearMonth)
       return
     }
 
-    expect(parsedExpectedValue.value).toEqual(actualValue)
+    expect(actualValue).toEqual(parsedExpectedValue.value)
   }
 
   private async verifyAnimalsOnHoldingHeaders(expectedHeaders: string[]) {
@@ -166,7 +166,7 @@ export class LisFrontOfficePendingValidationPage extends BasePage {
     )
 
     for (const [index, expectedHeader] of expectedHeaders.entries()) {
-      expect(expectedHeader).toEqual(actualHeaders[index])
+      expect(actualHeaders[index]).toEqual(expectedHeader)
     }
   }
 

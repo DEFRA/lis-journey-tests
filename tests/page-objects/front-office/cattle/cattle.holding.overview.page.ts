@@ -18,6 +18,8 @@ export class LisFrontOfficeCattleHoldingOverviewPage extends BasePage {
   readonly downloadListOfCattleOnYourHoldingLink: Locator
   readonly govUkGuidanceForCattleLink: Locator
   readonly contactBcmsLink: Locator
+  // Set when the Cattle on holding link is clicked, for comparing with the list
+  cattleOnHoldingCount?: number
 
   constructor(page: Page) {
     super(page)

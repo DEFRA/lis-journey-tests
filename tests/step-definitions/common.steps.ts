@@ -30,7 +30,7 @@ const sortableTable = (page: Page) =>
   page
     .locator('table')
     .filter({ has: page.locator('th[aria-sort]') })
-    .filter({ visible: true })
+    .visible()
 
 // The header's button (prototype) or link (MVP)
 const sortControl = (page: Page, column: string) =>

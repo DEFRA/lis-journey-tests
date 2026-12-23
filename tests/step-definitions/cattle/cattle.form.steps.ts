@@ -10,10 +10,7 @@ import { DatePicker } from '../../page-objects/front-office/cattle/components/da
 
 // .and(input) skips the <select> that autocomplete fields start as before their JS loads
 const fieldByLabel = (page: Page, label: string) =>
-  page
-    .getByLabel(label, { exact: true })
-    .and(page.locator('input'))
-    .filter({ visible: true })
+  page.getByLabel(label, { exact: true }).and(page.locator('input')).visible()
 
 const formGroupFor = (page: Page, label: string) =>
   page.locator('.govuk-form-group').filter({ has: fieldByLabel(page, label) })
@@ -213,7 +210,7 @@ Then(
                 name: Name,
                 exact: true
               })
-              .filter({ visible: true })
+              .visible()
       await expect(element).toBeFocused()
     })
   }

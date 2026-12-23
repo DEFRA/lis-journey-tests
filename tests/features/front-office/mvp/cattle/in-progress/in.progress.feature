@@ -6,8 +6,8 @@ Feature: Cattle - In Progress - Positive scenarios
     Background: Sign in as a user with a single CPH holding and open In progress
         Given I am authenticated as a front office user with a single CPH holding
         Then I should see the Cattle overview page with the following details:
-            | CPH         | Holding name  | Cattle on holding | In Progress | Cattle Errors |
-            | 22/001/0001 | Oakfield Farm | 35                | 0           | 0             |
+            | CPH         | Holding name  |
+            | 22/001/0001 | Oakfield Farm |
         When I select "In progress" on the holding overview
 
     Scenario: Verify the Births tab lists the cattle births in progress

@@ -17,7 +17,7 @@ export class LisFrontOfficeRegisterCalfDetailsPage extends BasePage {
         name: 'Animal ear tag number',
         exact: true
       })
-      .filter({ visible: true })
+      .visible()
     this.dateInput = page.getByRole('textbox', { name: 'Date of birth' })
     this.maleRadio = page.getByRole('radio', { name: 'Male', exact: true })
     this.femaleRadio = page.getByRole('radio', { name: 'Female' })

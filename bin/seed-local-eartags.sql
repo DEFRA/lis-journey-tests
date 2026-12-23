@@ -78,7 +78,10 @@
 --   UK324797100012      USED
 --   UK324797100013      DEAD
 
-truncate submissions cascade;
+-- cascade also empties what refers to a submission: cattle.animal (and its errors, identities,
+-- relationships and status history), intake.submission_animal(_error) and movement.movement.
+-- cts.request is linked by submission reference rather than a foreign key, so it is named too
+truncate intake.submission, cts.request cascade;
 
 with seed (tag, status, cph, herd, status_reason) as (
     select 'UK3245371' || lpad(cast(n as text), 5, '0'), 1, '22/001/0001', '324537', null
@@ -203,3 +206,9 @@ on conflict (tag) do update
         status_reason     = excluded.status_reason,
         status_changed_by = excluded.status_changed_by,
         reprint_count     = excluded.reprint_count;
+
+-- The truncate at the top also deleted lis-dev's reference cattle (the lis-fake-service animals,
+-- such as UK200000000001 and the cattle on 22/001/0001), which the Cattle API reads from its own
+-- tables since 0.64.0. lis-dev's seed service leaves this function in the database to put them
+-- back. It runs last so their ear tag identities link to the tags seeded above.
+select lis_dev.seed_reference_cattle();

@@ -5,13 +5,13 @@ Feature: Cattle API
         When I send a GET request to "/health" on the Cattle API without the API key
         Then the Cattle API responds with status 200
 
-    Scenario: The detailed health check shows the database, queue and scheduler are healthy
+    # Since lis-api-cattle 0.64.0 CTS is polled through its own queue, so there is no quartz (scheduler) entry
+    Scenario: The detailed health check shows the database and queues are healthy
         When I send a GET request to "/health/detailed" on the Cattle API without the API key
         Then the Cattle API responds with status 200
         And the Cattle API response field "status" is "Healthy"
         And the Cattle API response contains "database"
         And the Cattle API response contains "queue"
-        And the Cattle API response contains "quartz"
 
     Scenario: The public OpenAPI document is available without an API key
         When I send a GET request to "/openapi/v1.json" on the Cattle API without the API key

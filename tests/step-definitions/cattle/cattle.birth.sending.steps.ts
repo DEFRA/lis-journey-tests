@@ -7,19 +7,34 @@ import { withLisDevDatabase } from '../../utils/lis.dev.database'
 
 // Steps for sending a birth registration from the front office and checking what happened to it
 // (register.a.cattle.birth.sending.feature). The steps that follow the registration through the
-// Cattle API and CTS are in cattle.api.registrations.steps.ts
+// Cattle API are in cattle.api.registrations.steps.ts
 
-// The stored births of one holding ($1), deleted in this order because each refers to the next
-const submissions = `select id from submissions where county_parish_holding = $1`
+// The stored births of one holding ($1), deleted in this order because each refers to the next.
+// An animal's status history is deleted with the animal (on delete cascade).
+// cts.request is linked by the submission's reference rather than a foreign key.
+// lis-dev's reference cattle are stored as a bundle for their holding too, submitted by
+// lis-dev-seed, so those bundles are left alone: they hold the holding's dams
+const testSubmissions = `intake.submission where county_parish_holding = $1
+     and submitted_by <> 'lis-dev-seed'`
+const submissions = `select id from ${testSubmissions}`
+const animals = `select id from cattle.animal where submission_id in (${submissions})`
+const movements = `select id from movement.movement where animal_id in (${animals})
+     or off_submission_id in (${submissions}) or on_submission_id in (${submissions})`
 const deleteStoredBirths = [
-  `delete from animal_errors where animal_id in
-     (select id from animals where submission_id in (${submissions}))`,
-  `delete from animals where submission_id in (${submissions})`,
-  `delete from submission_animal_errors where animal_id in
-     (select id from submission_animals where submission_id in (${submissions}))`,
-  `delete from submission_animals where submission_id in (${submissions})`,
-  `delete from cts_requests where submission_id in (${submissions})`,
-  `delete from submissions where county_parish_holding = $1`
+  `delete from movement.movement_error where movement_id in (${movements})`,
+  `delete from movement.movement_history where movement_id in (${movements})`,
+  `delete from movement.movement where id in (${movements})`,
+  `delete from cattle.animal_error where animal_id in (${animals})`,
+  `delete from cattle.animal_identity where animal_id in (${animals})`,
+  `delete from cattle.animal_relationship where animal_id in (${animals})
+     or related_animal_id in (${animals})`,
+  `delete from cattle.animal where submission_id in (${submissions})`,
+  `delete from intake.submission_animal_error where submission_animal_id in
+     (select id from intake.submission_animal where submission_id in (${submissions}))`,
+  `delete from intake.submission_animal where submission_id in (${submissions})`,
+  `delete from cts.request where submission_reference in
+     (select reference from ${testSubmissions})`,
+  `delete from ${testSubmissions}`
 ]
 const newEarTagStatus = 1
 
@@ -39,13 +54,13 @@ Before({ tags: '@sendsbirths' }, async ({ $tags }) => {
   })
 })
 
-// The page only confirms that the registration was sent. CTS accepts or rejects each calf a few
-// seconds later. Keeps the registration's reference, from the page address, as the client
+// The page only confirms that the registration was sent. The Cattle API stores it from its queue
+// a moment later. Keeps the registration's reference, from the page address, as the client
 // reference the Cattle API stored it under, so the bundle steps can find it
 Then(
   'the birth registration is sent, with the confirmation {string}',
   async ({ $testInfo, page, cattleApiClient }, confirmation: string) => {
-    // The bundle steps wait up to 90 seconds for CTS, so the test gets longer than the usual 30
+    // The bundle steps wait up to 30 seconds for the bundle to be stored, so the test gets longer than the usual 30
     $testInfo.setTimeout(3 * 60_000)
     await expect(
       page.getByRole('heading', { name: confirmation, exact: true })

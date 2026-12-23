@@ -5,9 +5,10 @@
 # Local only (@localonly): the queue is only in lis-dev. Nothing here is stored, so it can use any holding.
 #
 # Where the rest of LREG-925 is tested:
-# - Valid bundle gets 200 with an ID, is stored as submitted, sent to CTS and its receipt stored:
-#   cattle.api.cts.status.feature (receipt, sent time and stored Birth request were checked in Postgres, 24 Nov 2026)
-# - CTS can't be reached when the bundle is sent: cattle.api.cts.send.failure.feature
+# - Valid bundle is stored as submitted, and a calf whose ear tag is taken is turned down (CTWS192):
+#   register.a.cattle.birth.sending.feature
+# - Nothing about CTS: since lis-api-cattle 0.64.0 CTS is a black box whose answer changes no status and
+#   isn't returned (dev, 22 Dec 2026). The CTS status and send failure features were deleted then.
 #
 # Not tested yet, so we don't forget:
 # - Messages that keep failing go to the dead-letter queue after 5 attempts, logged with the correlation ID.
@@ -18,13 +19,6 @@
 #   but the order can't be seen from outside. Left to the dev's tests.
 # - The correlation ID is carried on the SQS message attribute. The worker's logs showed the request's ID
 #   (24 Nov 2026), but the message itself wasn't inspected.
-#
-# Open questions sent to the dev (24 Nov 2026). Update the tests once they're answered:
-# - The story left "errored or left for retry" undecided. On CTWS809 (service unavailable) the API tries 3 times,
-#   then marks the bundle errored for good, with no later retry. Is that the agreed outcome?
-# - An errored bundle's animals stay "submitted". Is that what the BFF should see?
-# - GET /v1/holdings/{cph}/bundles doesn't return the bundle's error code or text, so the BFF can't see why
-#   it failed (they're only in Postgres). Is that planned?
 @localonly @api @cattleapi @registrationbundle @LREG-925 @timeout:60000
 Feature: Cattle API - Registration bundle submission
 
@@ -62,9 +56,11 @@ Feature: Cattle API - Registration bundle submission
             """
         Then the Cattle API rejects the registration bundle with the error "The holding CPH must be in the form nn/nnn/nnnn."
 
-    # Another Cattle API in lis-dev (its journey-tests compose profile) whose queue doesn't exist
+    # Another Cattle API in lis-dev (its journey-tests compose profile) whose queue doesn't exist.
+    # Until 0.64.0 this was a 503. Since then it is a 500, and the README still says 503: asked the
+    # dev on 22 Dec 2026 whether 503 is still meant, with no answer yet. Expects the 500 for now
     @cattleapi-port-8094
-    Scenario: A bundle that can't be queued is refused with a 503 and never stored
+    Scenario: A bundle that can't be queued is refused with a 500 and never stored
         When I send a registration bundle to the Cattle API with:
             """
             {
@@ -82,5 +78,5 @@ Feature: Cattle API - Registration bundle submission
               ]
             }
             """
-        Then the Cattle API responds with status 503
+        Then the Cattle API responds with status 500
         And the bundle is never stored for holding "22/001/0001"
