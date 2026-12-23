@@ -101,6 +101,18 @@ When(
   }
 )
 
+// Every page of a registration has its ID in the web address, after /register/
+When(
+  'I open the confirmation page of my draft registration',
+  async ({ page }) => {
+    const path = /^.*\/register\/[^/]+/.exec(new URL(page.url()).pathname)?.[0]
+    if (!path) {
+      throw new Error(`No registration in ${page.url()}`)
+    }
+    await page.goto(`${path}/confirmation`)
+  }
+)
+
 When('I go back in the browser', async ({ page }) => {
   await page.goBack()
 })

@@ -25,7 +25,8 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
         And I click the "22/003/0003" CPH number link
         And I select Register a cattle birth
 
-    @LREG-789
+    # LREG-1027: the confirmation page, and its button back to the holding's Cattle page
+    @LREG-789 @LREG-1027
     Scenario: Register a cattle birth - one calf - sent and stored
         And I submit valid calf details with "UK324788100001", "27 days ago", "Female", and "Charolais (CH)"
         And I submit the dam details as "Calf born via genetic dam"
@@ -36,11 +37,17 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
         And I send my cattle birth report
         Then the birth registration is sent, with the confirmation "1 calf birth registered"
         And I should see the message "You will receive a confirmation email."
+        And I should see the heading "What happens next"
+        And I should see the message "New registrations may take up to 24 hours to appear in your cattle on holding list. You will receive a notification if your registrations are successful or we need further information."
+        And the "Return to the homepage" button goes to "/holdings/22/003/0003/cattle"
         When the Cattle API has stored the bundle for holding "22/003/0003"
         Then the bundle status is "submitted"
         And animal "UK324788100001" in the bundle has status "submitted" with no errors
+        When I click the "Return to the homepage" button
+        Then the web address is "/holdings/22/003/0003/cattle"
 
-    @LREG-789
+    # LREG-1027: more than one calf is worded "cattle births"
+    @LREG-789 @LREG-1027
     Scenario: Register a cattle birth - two calves - both sent together and stored
         And I submit valid calf details with "UK324788100002", "27 days ago", "Female", and "Charolais (CH)"
         And I submit the dam details as "Calf born via genetic dam"
@@ -224,7 +231,9 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
         Then the bundle status is "submitted"
         And ear tag "UK324788100009" has been sent once for holding "22/003/0003"
 
-    @LREG-789
+    # LREG-1027: Back goes to the Accept and send page, which shows the confirmation again for a
+    # registration already sent
+    @LREG-789 @LREG-1027
     Scenario: Register a cattle birth - Back after sending - still on the confirmation, and the birth is only sent once
         And I submit valid calf details with "UK324788100010", "27 days ago", "Female", and "Charolais (CH)"
         And I submit the dam details as "Calf born via genetic dam"
@@ -254,3 +263,18 @@ Feature: Cattle - Register a Cattle Birth - Sending the registration
         When the Cattle API has stored the bundle for holding "22/003/0003"
         Then the bundle status is "submitted"
         And ear tag "UK324788100011" has been sent once for holding "22/003/0003"
+
+    # LREG-1027: the confirmation page only confirms a registration that has been sent. For any other
+    # it goes to the holding's Cattle on holding list instead.
+    # Bug (23 Dec 2026): these fail. The register app redirects to /holdings/{cph}/cattle/animals, which
+    # since LREG-1016 is back office only, so the front office shows Page not found. The front office
+    # list is at /holdings/{cph}/cattle. Only the page is checked, so the tests pass whichever way it's fixed
+    @LREG-1027
+    Scenario: Register a cattle birth - the confirmation page opened for a draft not yet sent - goes to Cattle on holding
+        When I open the confirmation page of my draft registration
+        Then I should see the heading "Cattle on holding"
+
+    @LREG-1027
+    Scenario: Register a cattle birth - the confirmation page opened for a registration that doesn't exist - goes to Cattle on holding
+        When I open "/holdings/22/003/0003/cattle/register/ZZZ-ZZZ-ZZZ/confirmation" on the front office, which responds with status 200
+        Then I should see the heading "Cattle on holding"
