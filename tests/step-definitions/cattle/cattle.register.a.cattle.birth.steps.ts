@@ -529,6 +529,8 @@ Then(
 When(
   'I select Back from the Dam type page',
   async ({ lisFrontOfficeDamDetailsPage }) => {
+    // Waits for the page first, so Back isn't clicked on the calf details page still showing
+    await expect(lisFrontOfficeDamDetailsPage.heading).toBeVisible()
     await lisFrontOfficeDamDetailsPage.backLink.click()
   }
 )

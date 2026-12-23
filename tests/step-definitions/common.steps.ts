@@ -188,6 +188,15 @@ Then(
   }
 )
 
+When('I click the {string} button', async ({ page }, buttonText: string) => {
+  await page.getByRole('button', { name: buttonText, exact: true }).click()
+})
+
+// The path of the page now open, e.g. after a redirect. Ignores the site address
+Then('the web address is {string}', async ({ page }, path: string) => {
+  await expect(page).toHaveURL(new URL(path, page.url()).href)
+})
+
 Then(
   'I should not see the {string} button',
   async ({ page }, buttonText: string) => {
