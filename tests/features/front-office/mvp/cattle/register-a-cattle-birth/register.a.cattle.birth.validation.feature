@@ -1,4 +1,4 @@
-@ui @frontoffice @dev  @cattlebirth @cattlebirthnegative @holding-22-005-0005
+@ui @frontoffice @dev  @cattlebirth @cattlebirthnegative @holding-22-005-0005 @lock:birth-22-005-0005
 Feature: Cattle - Register a Cattle Birth - Validation
 
     # Runs on 22/005/0005, one of the multiple holdings user's holdings, so it has its own draft

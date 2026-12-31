@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthnegative @holding-22-002-0002 @localonly @frontoffice-port-3115 @timeout:180000
+@ui @frontoffice @dev @cattlebirth @cattlebirthnegative @holding-22-002-0002 @lock:birth-22-002-0002 @localonly @frontoffice-port-3115 @timeout:180000
 Feature: Cattle - Register a Cattle Birth - The session ends
 
     # A keeper's session ends 4 hours after they sign in, however busy they are. These run against another

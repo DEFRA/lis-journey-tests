@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattledeath @cattledeathpositive @holding-22-001-0001
+@ui @frontoffice @dev @cattledeath @cattledeathpositive @holding-22-001-0001 @lock:death-22-001-0001
 Feature: Cattle - Report a Cattle Death - Positive scenarios
 
     # Runs on 22/001/0001, the single holding user's holding, as its scenarios need a herd with

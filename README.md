@@ -126,6 +126,14 @@ npx bddgen
 npx playwright test --grep "No CPH holdings"
 ```
 
+To regenerate the tests each time you save a feature file or step definition, keep this running in another terminal:
+
+```bash
+npx bddgen --watch
+```
+
+Scenarios that share data, such as a holding's draft, need the same `@lock:name` tag, e.g. `@lock:birth-22-005-0005`. Playwright never runs two scenarios with the same lock at the same time.
+
 ### Running tests from VS Code
 
 Install the recommended Microsoft Playwright Test for VS Code extension and use its Testing view. This project uses the Playwright Test runner; `playwright-bdd` generates Playwright test files from the Gherkin feature files.

@@ -11,8 +11,8 @@
 # That API is in lis-dev's journey-tests compose profile, so start lis-dev with:
 # docker compose --profile journey-tests up -d
 # Its timeouts (2 s) and circuit breaks (5 s) are short, so each scenario takes seconds. The steps expect these values.
-# It runs in its own project (playwright.config.ts): one worker, because the proxy uses one port and every
-# scenario shares the API's circuits, and no retries, because a retry would start with the circuits the
+# Its scenarios run one at a time (the @lock tag), because the proxy uses one port and every scenario shares
+# the API's circuits. They aren't retried (@retries:0), because a retry would start with the circuits the
 # failed attempt left behind.
 # If Windows Firewall asks about Node.js, allow it on private networks, or lis-dev can't reach the proxy.
 #
@@ -25,8 +25,8 @@
 # - Observability: checked by hand in the API's logs (docker logs lis-dev-lis-api-cattle-faults-1) during a run: failures and
 #   circuit changes carry the request's correlation ID, and no credentials or personal data are logged.
 # - Deployed settings on CDP, which may differ from the repository defaults and can't be faulted from the tests.
-# @mode:default so one failing scenario doesn't skip the rest (the project's one worker keeps them in order)
-@localonly @api @cattleapi @upstreamresilience @cattleapi-port-8092 @LREG-509 @mode:default @timeout:180000
+# @mode:default keeps the scenarios in order, and one failing scenario doesn't skip the rest
+@localonly @api @cattleapi @upstreamresilience @cattleapi-port-8092 @lock:cattle-api-upstream-faults @LREG-509 @mode:default @retries:0 @timeout:180000
 Feature: Cattle API - KRDS resilience
 
     Background: Every circuit starts closed

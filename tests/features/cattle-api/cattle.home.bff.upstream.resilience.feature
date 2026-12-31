@@ -10,8 +10,8 @@
 # docker compose --profile journey-tests up -d
 # Its timeouts (2 s) and circuit breaks (5 s) are short, so each scenario takes seconds. The steps expect
 # these values.
-# It runs in its own project (playwright.config.ts): one worker, because the proxy uses one port and every
-# scenario shares the BFF's circuits, and no retries, because a retry would start with the circuits the
+# Its scenarios run one at a time (the @lock tag), because the proxy uses one port and every scenario shares
+# the BFF's circuits. They aren't retried (@retries:0), because a retry would start with the circuits the
 # failed attempt left behind.
 # If Windows Firewall asks about Node.js, allow it on private networks, or lis-dev can't reach the proxy.
 #
@@ -23,8 +23,8 @@
 # - The default timeouts (60 s each in the BFF's appsettings.json): these tests shorten them to run.
 # - Logging of circuit changes: checked by hand in the BFF's logs (docker logs lis-dev-lis-be4fe-cattle-home-faults-1).
 # - What the keeper sees in the cattle home app (9-A): waiting on the UCD design.
-# @mode:default so one failing scenario doesn't skip the rest (the project's one worker keeps them in order)
-@localonly @api @bffupstreamresilience @homebff-port-8097 @LREG-508 @mode:default @timeout:180000
+# @mode:default keeps the scenarios in order, and one failing scenario doesn't skip the rest
+@localonly @api @bffupstreamresilience @homebff-port-8097 @lock:home-bff-upstream-faults @LREG-508 @mode:default @retries:0 @timeout:180000
 Feature: Cattle home BFF - Cattle API resilience
 
     Background: Every circuit starts closed

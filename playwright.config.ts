@@ -70,7 +70,9 @@ if (process.env.GITHUB_ACTIONS === 'true') {
 
 const testDir = defineBddConfig({
   features: 'tests/features/**/*.feature',
-  steps: ['tests/step-definitions/**/*.ts', 'tests/fixtures/**/*.fixture.ts']
+  steps: ['tests/step-definitions/**/*.ts', 'tests/fixtures/**/*.fixture.ts'],
+  // Reports and the VS Code extension show the feature files instead of the generated tests
+  sourceMaps: true
 })
 
 const isGitHubActions = process.env.GITHUB_ACTIONS === 'true'
@@ -113,23 +115,14 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Register a cattle birth and report a cattle death scenarios share their holding's one draft
+    // for the journey, which a hook clears before each scenario (cattle.drafts.hooks.ts). Each
+    // feature's @lock tag, e.g. @lock:death-22-002-0002, stops scenarios with the same draft
+    // running at the same time, while everything else runs in parallel
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      grepInvert:
-        /@cattlebirth|@cattlemovement|@cattledeath|@upstreamresilience|@bffupstreamresilience/
-    },
-    // Each register a cattle birth and report a cattle death feature has its own holding (its
-    // @holding tag), and its scenarios share that holding's one draft for the journey, which a hook
-    // clears before each scenario (cattle.drafts.hooks.ts). So a feature's scenarios run one at a
-    // time, in one worker, while features on different holdings run in parallel
-    {
-      name: 'chromium-cattle-birth',
-      use: { ...devices['Desktop Chrome'] },
-      grep: /@cattlebirth/,
-      fullyParallel: false,
-      // One worker for each birth feature's holding: 22/001 to 22/007
-      workers: 7
+      grepInvert: /@cattlemovement/
     },
     // The report a cattle movement scenarios share one draft on 22/001/0001, which the steps
     // clear in the browser (see cattle.report.a.movement.steps.ts), so they run one at a time
@@ -139,39 +132,6 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       grep: /@cattlemovement/,
       workers: 1
-    },
-    // Death has two holdings with both a registered animal and unregistered ear tags (the death
-    // BFF's list in lis-dev): 22/001/0001 and 22/002/0002. Two death features share 22/002/0002, so
-    // each holding has its own one-worker project: a holding's features run one after the other,
-    // and the two holdings run in parallel
-    {
-      name: 'chromium-cattle-death',
-      use: { ...devices['Desktop Chrome'] },
-      grep: /@cattledeath/,
-      grepInvert: /@holding-22-002-0002/,
-      workers: 1
-    },
-    {
-      name: 'chromium-cattle-death-22-002',
-      use: { ...devices['Desktop Chrome'] },
-      grep: /@cattledeath/,
-      grepInvert: /@holding-22-001-0001/,
-      workers: 1
-    },
-    // These two make a service's upstream calls fail, through a proxy on one port, and their scenarios
-    // share that service's circuit breakers. So each runs one at a time, and isn't retried, as a retry
-    // would start with the circuits the failed attempt left behind. They only call APIs
-    {
-      name: 'cattle-api-upstream-faults',
-      grep: /@upstreamresilience/,
-      workers: 1,
-      retries: 0
-    },
-    {
-      name: 'home-bff-upstream-faults',
-      grep: /@bffupstreamresilience/,
-      workers: 1,
-      retries: 0
     }
 
     /* Test against mobile viewports. */

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { Given, Then, When } from '../fixtures/test.fixture'
+import { After, Given, Then, When } from '../fixtures/test.fixture'
 import { CattleServiceClient } from '../features/support/api/cattle.api.client'
 import {
   upstreamFaultProxy,
@@ -72,6 +72,11 @@ async function callOperation(client: CattleServiceClient, name: string) {
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
+
+// Frees the proxy's port, as the next scenario may run in another worker
+After({ tags: '@upstreamresilience' }, async () => {
+  await upstreamFaultProxy.stop()
+})
 
 // Starts the proxy, waits out any break left by the previous scenario, then calls every
 // operation once while healthy, so each circuit is closed before the scenario starts

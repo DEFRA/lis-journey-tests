@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattledeath @cattledeathpositive @holding-22-002-0002
+@ui @frontoffice @dev @cattledeath @cattledeathpositive @holding-22-002-0002 @lock:death-22-002-0002
 Feature: Cattle - Report a Cattle Death - Date pickers
 
     # Runs on 22/002/0002, one of the multiple holdings user's holdings, so it has its own death
@@ -6,8 +6,8 @@ Feature: Cattle - Report a Cattle Death - Date pickers
     # hook which draft to clear: keep it the same as the holding opened in the Background.
     # The holding's only animal is UK200000000013 (registered). Its unregistered ear tags are
     # UK324787100001-010, from the death BFF's UnallocatedEarTag__Data setting in lis-dev.
-    # It shares the holding with the other death feature on it, so they run one after the other
-    # (the chromium-cattle-death-22-002 project in playwright.config.ts)
+    # It shares the holding with the other death feature on it, so both have the same @lock tag, which
+    # stops their scenarios running at the same time
 
     # Registered animals (Yes) only have a Date of death field.
     # Unregistered animals (No) have both Date of birth and Date of death fields.

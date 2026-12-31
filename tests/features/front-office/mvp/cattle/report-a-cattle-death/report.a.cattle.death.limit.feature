@@ -1,8 +1,8 @@
-@ui @frontoffice @dev @cattledeath @cattledeathnegative @holding-22-001-0001 @localonly
+@ui @frontoffice @dev @cattledeath @cattledeathnegative @holding-22-001-0001 @lock:death-22-001-0001 @localonly
 Feature: Cattle - Report a Cattle Death - Most animals in one report
 
-    # Runs on 22/001/0001, after the positive death feature on the same holding (the
-    # chromium-cattle-death project). The @holding tag tells the hook which draft to clear.
+    # Runs on 22/001/0001, like the positive death feature, so both have the same @lock tag, which stops
+    # their scenarios running at the same time. The @holding tag tells the hook which draft to clear.
     #
     # A report needs 50 animals, and 22/001/0001 has only 45 without the 50 unused ear tags lis-dev adds for
     # this: UK324537120001-050, in UnallocatedEarTag__Data in its .tools/compose/cattle-death.yml.

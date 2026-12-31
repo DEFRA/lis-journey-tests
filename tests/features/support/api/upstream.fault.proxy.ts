@@ -45,6 +45,20 @@ export class UpstreamFaultProxy {
     this.server = server
   }
 
+  async stop() {
+    const server = this.server
+    if (!server) {
+      return
+    }
+    this.server = undefined
+    this.heal()
+    await new Promise((resolve) => {
+      server.close(resolve)
+      // The calling service keeps connections open, which would stop the server closing
+      server.closeAllConnections()
+    })
+  }
+
   // Calls are matched as "METHOD /path?query", e.g. "GET /krds/api/v2/user-accounts/00000000-0000-4000-8000-000000000000".
   // Matching calls get the fault; every other call is passed through to the target
   setMode(mode: UpstreamMode, calls: RegExp) {

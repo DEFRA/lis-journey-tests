@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @holding-22-006-0006
+@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @holding-22-006-0006 @lock:birth-22-006-0006
 Feature: Cattle - Register a Cattle Birth - Date of birth date picker
 
     # Runs on 22/006/0006, one of the multiple holdings user's holdings, so it has its own draft

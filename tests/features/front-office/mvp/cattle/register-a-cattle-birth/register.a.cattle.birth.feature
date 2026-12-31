@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @holding-22-001-0001
+@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @holding-22-001-0001 @lock:birth-22-001-0001
 Feature: Cattle - Register a Cattle Birth - Positive scenarios
 
     # Runs on 22/001/0001, the single holding user's holding, as its scenarios need a herd with
