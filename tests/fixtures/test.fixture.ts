@@ -341,4 +341,4 @@ export const test = base.extend<{
   }
 })
 
-export const { Given, When, Then, Before } = createBdd(test)
+export const { After, Given, When, Then, Before } = createBdd(test)

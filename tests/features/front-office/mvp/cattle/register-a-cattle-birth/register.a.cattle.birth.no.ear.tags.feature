@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthnegative @holding-22-004-0004
+@ui @frontoffice @dev @cattlebirth @cattlebirthnegative @holding-22-004-0004 @lock:birth-22-004-0004
 Feature: Cattle - Register a Cattle Birth - A holding with no ear tags left
 
     # Runs on 22/004/0004, one of the multiple holdings user's holdings. bin/seed-local-eartags.sql

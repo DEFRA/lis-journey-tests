@@ -18,7 +18,7 @@
 #   locally, as the BFF has no downstream service set up for it.
 # - The ear tag endpoints (/data/{cph}/ear-tags/...): they are for registering births, and the death
 #   journey doesn't use them.
-# @deathbff rather than @cattledeathbff, which the chromium-cattle-death project (/@cattledeath/) would pick up
+# @deathbff rather than @cattledeathbff, which --grep "@cattledeath" would pick up
 @api @deathbff @dev @mode:default
 Feature: Cattle death BFF - Submissions and animals on a holding
 

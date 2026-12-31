@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthnegative @holding-22-007-0007
+@ui @frontoffice @dev @cattlebirth @cattlebirthnegative @holding-22-007-0007 @lock:birth-22-007-0007
 Feature: Cattle - Register a Cattle Birth - Most calves in one registration
 
     # Runs on 22/007/0007, one of the multiple holdings user's holdings, so it has its own draft

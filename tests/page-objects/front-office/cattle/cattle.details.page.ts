@@ -1,4 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test'
+import { parseExpectedAnimalValue } from '../../../utils/expected-animal-value'
 import { BasePage } from '../../base.page'
 
 export class LisFrontOfficeCattleDetailsPage extends BasePage {
@@ -30,7 +31,15 @@ export class LisFrontOfficeCattleDetailsPage extends BasePage {
             .getByText(key, { exact: true })
         })
         const detailLocator = detailRow.locator('.govuk-summary-list__value')
-        assertions.push(expect(detailLocator).toHaveText(value))
+        // An age is worked out from the date of birth, as it changes every month
+        const expected = parseExpectedAnimalValue(value)
+        assertions.push(
+          expect(detailLocator).toHaveText(
+            expected.type === 'date'
+              ? this.formatDateYearMonth(expected.value)
+              : expected.value
+          )
+        )
       }
     }
 

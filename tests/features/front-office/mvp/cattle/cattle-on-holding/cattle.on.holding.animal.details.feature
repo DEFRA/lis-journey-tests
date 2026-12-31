@@ -169,19 +169,19 @@ Feature: Cattle on holding - View Animals on holding
         And I click on the "<earTag>" ear tag link
         Then I should be navigated to the Cattle Details page
         And I should see the following Cattle Details:
-            | Ear tag number | Date of birth | Date registered | Date on holding | Age   | Sex   | Breed   | Dam type  | Genetic dam ear tag | Sire details              |
-            | <earTag>       | <born>        | <registered>    | <onHolding>     | <age> | <sex> | <breed> | <damType> | <dam>               | No sire details recorded. |
+            | Ear tag number | Date of birth | Date registered | Date on holding | Age                        | Sex   | Breed   | Dam type  | Genetic dam ear tag | Sire details              |
+            | <earTag>       | <born>        | <registered>    | <onHolding>     | formatDateYearMonth:<born> | <sex> | <breed> | <damType> | <dam>               | No sire details recorded. |
 
         Examples:
-            | case                           | earTag           | born        | registered   | onHolding    | age                | sex     | breed                  | damType      | dam              |
-            | no breed                       | UK 600000 000001 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | 3 years, 9 months  | Female  | Not supplied           | Genetic      | UK 600000 000101 |
-            | sex not known                  | UK 600000 000002 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | 3 years, 9 months  | Unknown | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
-            | no date on holding             | UK 600000 000004 | 1 Mar 2023  | 4 Mar 2023   | Not supplied | 3 years, 9 months  | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
-            | born in 1990                   | UK 600000 000008 | 1 Mar 1990  | 4 Mar 1990   | 1 Mar 1990   | 36 years, 9 months | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
-            | born on 29 February            | UK 600000 000009 | 29 Feb 2024 | 3 Mar 2024   | 29 Feb 2024  | 2 years, 9 months  | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
-            | no dam or sire                 | UK 600000 000010 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | 3 years, 9 months  | Female  | Holstein Friesian (HF) | Not supplied | Not supplied     |
-            | restricted                     | UK 600000 000011 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | 3 years, 9 months  | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
-            | registered before it was born  | UK 600000 000012 | 1 Mar 2023  | 1 Feb 2023   | 1 Mar 2023   | 3 years, 9 months  | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
+            | case                           | earTag           | born        | registered   | onHolding    | sex     | breed                  | damType      | dam              |
+            | no breed                       | UK 600000 000001 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Female  | Not supplied           | Genetic      | UK 600000 000101 |
+            | sex not known                  | UK 600000 000002 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Unknown | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
+            | no date on holding             | UK 600000 000004 | 1 Mar 2023  | 4 Mar 2023   | Not supplied | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
+            | born in 1990                   | UK 600000 000008 | 1 Mar 1990  | 4 Mar 1990   | 1 Mar 1990   | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
+            | born on 29 February            | UK 600000 000009 | 29 Feb 2024 | 3 Mar 2024   | 29 Feb 2024  | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
+            | no dam or sire                 | UK 600000 000010 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Female  | Holstein Friesian (HF) | Not supplied | Not supplied     |
+            | restricted                     | UK 600000 000011 | 1 Mar 2023  | 4 Mar 2023   | 1 Mar 2023   | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
+            | registered before it was born  | UK 600000 000012 | 1 Mar 2023  | 1 Feb 2023   | 1 Mar 2023   | Female  | Holstein Friesian (HF) | Genetic      | UK 600000 000101 |
 
     @LREG-706 @localonly
     Scenario: Cattle on holding - View Cattle Details - Unusual cattle - born to a surrogate dam, with a sire
@@ -191,5 +191,5 @@ Feature: Cattle on holding - View Animals on holding
         And I click on the "UK 600000 000007" ear tag link
         Then I should be navigated to the Cattle Details page
         And I should see the following Cattle Details:
-            | Ear tag number   | Date of birth | Date registered | Date on holding | Age               | Sex    | Breed                  | Dam type  | Genetic dam ear tag | Surrogate dam ear tag | Sire ear tag     | Sire name    |
-            | UK 600000 000007 | 1 Mar 2023    | 4 Mar 2023      | 1 Mar 2023      | 3 years, 9 months | Female | Holstein Friesian (HF) | Surrogate | UK 600000 000101    | UK 600000 000102      | UK 600000 000103 | Not required |
+            | Ear tag number   | Date of birth | Date registered | Date on holding | Age                            | Sex    | Breed                  | Dam type  | Genetic dam ear tag | Surrogate dam ear tag | Sire ear tag     | Sire name    |
+            | UK 600000 000007 | 1 Mar 2023    | 4 Mar 2023      | 1 Mar 2023      | formatDateYearMonth:1 Mar 2023 | Female | Holstein Friesian (HF) | Surrogate | UK 600000 000101    | UK 600000 000102      | UK 600000 000103 | Not required |

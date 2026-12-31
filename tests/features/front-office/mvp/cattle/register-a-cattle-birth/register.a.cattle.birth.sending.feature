@@ -1,4 +1,4 @@
-@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @sendsbirths @holding-22-003-0003 @localonly
+@ui @frontoffice @dev @cattlebirth @cattlebirthpositive @sendsbirths @holding-22-003-0003 @lock:birth-22-003-0003 @localonly
 Feature: Cattle - Register a Cattle Birth - Sending the registration
 
     # The front office confirms every registration straight away, whatever happens to it next. The Cattle
